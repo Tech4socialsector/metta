@@ -172,7 +172,12 @@ class PreviousDayStockReport {
 			fieldtype: "Link",
 			options: "Warehouse",
 		});
-		this.item_field = field({ fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.item_field = field({
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 
 		const button_wrap = $(`<div></div>`).appendTo(filter_row);
 		$(`<button class="btn btn-primary btn-sm">${__("Generate")}</button>`)
@@ -194,8 +199,12 @@ class PreviousDayStockReport {
 
 	make_results_area() {
 		this.cards_area = $(`<div class="pdsr-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
-		this.table_area.html(`<p class="text-muted">${__("Set an As of Date, then click Generate.")}</p>`);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
+		this.table_area.html(
+			`<p class="text-muted">${__("Set an As of Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate() {
@@ -254,16 +263,35 @@ class PreviousDayStockReport {
 		});
 
 		const non_zero_rows = rows.filter((r) => flt(r.qty_after_transaction) > 0);
-		const total_qty = non_zero_rows.reduce((sum, row) => sum + flt(row.qty_after_transaction), 0);
+		const total_qty = non_zero_rows.reduce(
+			(sum, row) => sum + flt(row.qty_after_transaction),
+			0
+		);
 		const total_value = non_zero_rows.reduce(
 			(sum, row) => sum + flt(row.qty_after_transaction) * flt(row.valuation_rate),
 			0
 		);
-		data.push([__("Total"), "", "", "", total_qty, "", format_currency(total_value), "", "", "", ""]);
+		data.push([
+			__("Total"),
+			"",
+			"",
+			"",
+			total_qty,
+			"",
+			format_currency(total_value),
+			"",
+			"",
+			"",
+			"",
+		]);
 
-		const filter_bits = [`${__("As of Date")}: ${format_ddmmyy(this.as_of_date_field.get_value())}`];
-		if (this.warehouse_field.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
-		if (this.item_field.get_value()) filter_bits.push(`${__("Item")}: ${this.item_field.get_value()}`);
+		const filter_bits = [
+			`${__("As of Date")}: ${format_ddmmyy(this.as_of_date_field.get_value())}`,
+		];
+		if (this.warehouse_field.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
+		if (this.item_field.get_value())
+			filter_bits.push(`${__("Item")}: ${this.item_field.get_value()}`);
 
 		return {
 			title: __("Previous Day Stock Report"),
@@ -280,7 +308,9 @@ class PreviousDayStockReport {
 		// the table itself only shows what's actually still in stock - a
 		// zero-qty row isn't something to browse, it's what the "Items at
 		// Zero Stock" card is for.
-		const items_tracked = new Set(all_rows.filter((r) => flt(r.qty_after_transaction) > 0).map((r) => r.item)).size;
+		const items_tracked = new Set(
+			all_rows.filter((r) => flt(r.qty_after_transaction) > 0).map((r) => r.item)
+		).size;
 		const total_value = all_rows.reduce(
 			(sum, row) => sum + flt(row.qty_after_transaction) * flt(row.valuation_rate),
 			0
@@ -307,7 +337,9 @@ class PreviousDayStockReport {
 		const rows = all_rows;
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No stock found as of this date.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No stock found as of this date.")}</p>`
+			);
 			return;
 		}
 
@@ -325,7 +357,12 @@ class PreviousDayStockReport {
 			"Voucher No",
 			"Status",
 		]
-			.map((h) => `<th${CENTER_HEADERS.has(h) ? ' style="text-align: center;"' : ""}>${__(h)}</th>`)
+			.map(
+				(h) =>
+					`<th${CENTER_HEADERS.has(h) ? ' style="text-align: center;"' : ""}>${__(
+						h
+					)}</th>`
+			)
 			.join("");
 
 		const body = rows
@@ -343,24 +380,40 @@ class PreviousDayStockReport {
 					<td class="text-center">${format_currency(value)}</td>
 					<td class="text-center">${format_ddmmyy(row.posting_datetime)}</td>
 					<td>${frappe.utils.escape_html(row.voucher_type || "")}</td>
-					<td><a href="/app/${frappe.router.slug(row.voucher_type || "")}/${row.voucher_no}">${row.voucher_no || ""}</a></td>
+					<td><a href="/app/${frappe.router.slug(row.voucher_type || "")}/${row.voucher_no}">${
+					row.voucher_no || ""
+				}</a></td>
 					<td>
-						${is_zero
-							? `<span class="indicator-pill red"><span>${__("Zero Stock")}</span></span>`
-							: `<span class="indicator-pill green"><span>${__("In Stock")}</span></span>`}
+						${
+							is_zero
+								? `<span class="indicator-pill red"><span>${__(
+										"Zero Stock"
+								  )}</span></span>`
+								: `<span class="indicator-pill green"><span>${__(
+										"In Stock"
+								  )}</span></span>`
+						}
 					</td>
 				</tr>`;
 			})
 			.join("");
 
 		const non_zero_rows = rows.filter((r) => flt(r.qty_after_transaction) > 0);
-		const total_qty = non_zero_rows.reduce((sum, row) => sum + flt(row.qty_after_transaction), 0);
+		const total_qty = non_zero_rows.reduce(
+			(sum, row) => sum + flt(row.qty_after_transaction),
+			0
+		);
 		const total_row = `
 			<tr class="pdsr-total">
 				<td colspan="4">${__("Total")}</td>
 				<td class="text-center">${total_qty}</td>
 				<td></td>
-				<td class="text-right">${format_currency(non_zero_rows.reduce((s, r) => s + flt(r.qty_after_transaction) * flt(r.valuation_rate), 0))}</td>
+				<td class="text-right">${format_currency(
+					non_zero_rows.reduce(
+						(s, r) => s + flt(r.qty_after_transaction) * flt(r.valuation_rate),
+						0
+					)
+				)}</td>
 				<td colspan="4"></td>
 			</tr>`;
 

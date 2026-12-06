@@ -33,7 +33,13 @@ def get_columns():
 		{"label": "Posting Date", "fieldname": "posting_datetime", "fieldtype": "Datetime", "width": 160},
 		{"label": "Item", "fieldname": "item", "fieldtype": "Link", "options": "Item", "width": 110},
 		{"label": "Item Name", "fieldname": "item_name", "fieldtype": "Data", "width": 160},
-		{"label": "Warehouse", "fieldname": "warehouse", "fieldtype": "Link", "options": "Warehouse", "width": 110},
+		{
+			"label": "Warehouse",
+			"fieldname": "warehouse",
+			"fieldtype": "Link",
+			"options": "Warehouse",
+			"width": 110,
+		},
 		{"label": "Batch", "fieldname": "batch_no", "fieldtype": "Link", "options": "Batch", "width": 130},
 		{"label": "Voucher Type", "fieldname": "voucher_type", "fieldtype": "Data", "width": 130},
 		{
@@ -48,7 +54,12 @@ def get_columns():
 		# own stock: the batch's running total, and the whole warehouse's
 		# (all batches of the item) - the stored qty_after_transaction.
 		{"label": "Batch Balance", "fieldname": "batch_balance", "fieldtype": "Float", "width": 110},
-		{"label": "Warehouse Balance", "fieldname": "qty_after_transaction", "fieldtype": "Float", "width": 130},
+		{
+			"label": "Warehouse Balance",
+			"fieldname": "qty_after_transaction",
+			"fieldtype": "Float",
+			"width": 130,
+		},
 	]
 
 

@@ -4,9 +4,8 @@ import json
 import re
 
 import cairosvg
-import xlsxwriter
-
 import frappe
+import xlsxwriter
 from frappe.utils import escape_html
 from frappe.utils.pdf import get_pdf
 
@@ -74,7 +73,14 @@ PDF_ORIENTATIONS = {"Landscape", "Portrait"}
 
 @frappe.whitelist()
 def export_pdf(
-	title, columns=None, rows=None, filename=None, subtitle=None, page_size="A4", orientation="Portrait", sections=None
+	title,
+	columns=None,
+	rows=None,
+	filename=None,
+	subtitle=None,
+	page_size="A4",
+	orientation="Portrait",
+	sections=None,
 ):
 	sections = _resolve_sections(columns, rows, sections)
 
@@ -98,7 +104,9 @@ def build_xlsx(title, sections, subtitle=None):
 	address_fmt = workbook.add_format({"bold": True, "font_size": 9, "font_color": "#000000"})
 	contact_fmt = workbook.add_format({"bold": True, "font_size": 8, "font_color": "#000000"})
 	title_fmt = workbook.add_format({"bold": True, "font_size": 12, "align": "center", "valign": "vcenter"})
-	subtitle_fmt = workbook.add_format({"font_size": 9, "italic": True, "align": "center", "font_color": "#555555"})
+	subtitle_fmt = workbook.add_format(
+		{"font_size": 9, "italic": True, "align": "center", "font_color": "#555555"}
+	)
 	section_fmt = workbook.add_format({"bold": True, "font_size": 11, "font_color": "#0b4a86"})
 	header_fmt = workbook.add_format(
 		{"bold": True, "bg_color": HEADER_COLOR, "font_color": "#ffffff", "border": 1}
@@ -195,11 +203,14 @@ def build_pdf(title, sections, subtitle=None, page_size="A4", orientation="Portr
 		if not columns:
 			return ""
 		heading_html = (
-			f'<div class="section-heading">{escape_html(section["heading"])}</div>' if section.get("heading") else ""
+			f'<div class="section-heading">{escape_html(section["heading"])}</div>'
+			if section.get("heading")
+			else ""
 		)
 		header_html = "".join(f"<th>{escape_html(str(c))}</th>" for c in columns)
 		body_html = "".join(
-			"<tr>" + "".join(f"<td>{escape_html(_cell_text(v))}</td>" for v in data_row) + "</tr>" for data_row in rows
+			"<tr>" + "".join(f"<td>{escape_html(_cell_text(v))}</td>" for v in data_row) + "</tr>"
+			for data_row in rows
 		)
 		return f"""
 	{heading_html}

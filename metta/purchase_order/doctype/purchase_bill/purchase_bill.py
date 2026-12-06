@@ -100,9 +100,7 @@ class PurchaseBill(Document):
 		self.discount = flt(discount_total, 2)
 		self.gst_amount = flt(gst_total, 2)
 
-		net_before_round = flt(
-			self.subtotal - self.discount + self.gst_amount, 2
-		)
+		net_before_round = flt(self.subtotal - self.discount + self.gst_amount, 2)
 		self.round_off = flt(round(net_before_round) - net_before_round, 2)
 		self.total_amount = flt(net_before_round + self.round_off, 2)
 
@@ -149,8 +147,10 @@ class PurchaseBill(Document):
 			frappe.throw(_("Only a bill Pending Approval can be approved."))
 		if not self.purchase_receipt:
 			frappe.throw(
-				_("This bill isn't linked to a Purchase Receipt - link one before approving, so the "
-				  "batch/expiry of what's being added to stock is known."),
+				_(
+					"This bill isn't linked to a Purchase Receipt - link one before approving, so the "
+					"batch/expiry of what's being added to stock is known."
+				),
 				title=_("Purchase Receipt Required"),
 			)
 
@@ -166,7 +166,9 @@ class PurchaseBill(Document):
 			if not bill_row.item or not bill_row.free:
 				continue
 			key = (bill_row.item, bill_row.batch_no)
-			free_stock_qty_by_key[key] = free_stock_qty_by_key.get(key, 0) + flt(bill_row.free) * flt(bill_row.packing)
+			free_stock_qty_by_key[key] = free_stock_qty_by_key.get(key, 0) + flt(bill_row.free) * flt(
+				bill_row.packing
+			)
 
 		receipt = frappe.get_doc("Purchase Receipt", self.purchase_receipt)
 		for row in receipt.items:
@@ -394,7 +396,8 @@ def get_items_from_receipt(purchase_receipt):
 				# the same GST-extraction validate() applies, so this preview
 				# isn't already wrong the moment the row is added.
 				"packing_mrp": flt(item_details.get("standard_selling_rate")) * flt(pr_row.packing),
-				"single_tablet_price": flt(item_details.get("standard_selling_rate")) / (1 + flt(gst_percent) / 100),
+				"single_tablet_price": flt(item_details.get("standard_selling_rate"))
+				/ (1 + flt(gst_percent) / 100),
 				"selling_gst_percent": gst_percent,
 				"selling_gst_amount": 0,
 				"selling_cgst_amount": 0,

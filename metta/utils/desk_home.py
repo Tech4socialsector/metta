@@ -23,9 +23,13 @@ def keep_only_hmis_and_chw():
 
 	# CHW's own fixture resets its tile on migrate, so the picture is set here each time.
 	relogo = False
-	for icon in frappe.get_all("Desktop Icon", filters={"label": ["in", KEEP]}, fields=["name", "label", "logo_url"]):
+	for icon in frappe.get_all(
+		"Desktop Icon", filters={"label": ["in", KEEP]}, fields=["name", "label", "logo_url"]
+	):
 		if icon.logo_url != LOGOS[icon.label]:
-			frappe.db.set_value("Desktop Icon", icon.name, "logo_url", LOGOS[icon.label], update_modified=False)
+			frappe.db.set_value(
+				"Desktop Icon", icon.name, "logo_url", LOGOS[icon.label], update_modified=False
+			)
 			relogo = True
 
 	fixed_layouts = _fix_saved_layouts()
@@ -52,6 +56,8 @@ def _fix_saved_layouts():
 				icon["hidden"], icon["logo_url"] = want_hidden, want_logo
 				changed = True
 		if changed:
-			frappe.db.set_value("Desktop Layout", row.name, "layout", frappe.as_json(icons), update_modified=False)
+			frappe.db.set_value(
+				"Desktop Layout", row.name, "layout", frappe.as_json(icons), update_modified=False
+			)
 			fixed += 1
 	return fixed

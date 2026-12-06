@@ -141,7 +141,10 @@ def get_uom_details_for_item(against_purchase_receipt, item):
 	)
 	if not row:
 		return {"unit_of_measure": "", "conversion_factor": 1}
-	return {"unit_of_measure": row.unit_of_measure or "", "conversion_factor": flt(row.conversion_factor) or 1}
+	return {
+		"unit_of_measure": row.unit_of_measure or "",
+		"conversion_factor": flt(row.conversion_factor) or 1,
+	}
 
 
 @frappe.whitelist()

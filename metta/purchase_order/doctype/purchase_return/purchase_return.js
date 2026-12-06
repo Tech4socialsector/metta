@@ -14,7 +14,9 @@ frappe.ui.form.on("Purchase Return", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Purchase Return Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Purchase Return Print")
+			);
 		}
 		calculate_total(frm);
 
@@ -25,37 +27,44 @@ frappe.ui.form.on("Purchase Return", {
 			// from the inspection instead of re-entering them by hand.
 			frm.add_custom_button(__("Get Rejected Items"), () => {
 				frappe.call({
-					method:
-						"metta.purchase_order.doctype.purchase_return.purchase_return.get_existing_return_for_quality_inspection",
+					method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_existing_return_for_quality_inspection",
 					args: { quality_inspection: frm.doc.quality_inspection },
 					callback(r) {
 						if (r.message && r.message !== frm.doc.name) {
 							frappe.msgprint(
-								__("Purchase Return {0} already exists for this Quality Inspection.", [r.message])
+								__(
+									"Purchase Return {0} already exists for this Quality Inspection.",
+									[r.message]
+								)
 							);
 							return;
 						}
 						frappe.call({
-							method:
-								"metta.purchase_order.doctype.purchase_return.purchase_return.get_return_details_from_quality_inspection",
+							method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_return_details_from_quality_inspection",
 							args: { quality_inspection: frm.doc.quality_inspection },
 							callback(res) {
 								const details = res.message || {};
 								if (!details.items || !details.items.length) {
-									frappe.msgprint(__("No rejected items found on this Quality Inspection."));
+									frappe.msgprint(
+										__("No rejected items found on this Quality Inspection.")
+									);
 									return;
 								}
 								frm.set_value("supplier", details.supplier);
-								frm.set_value("against_purchase_receipt", details.against_purchase_receipt);
+								frm.set_value(
+									"against_purchase_receipt",
+									details.against_purchase_receipt
+								);
 								frm.set_value("from_warehouse", details.from_warehouse);
 								frm.clear_table("items");
 								details.items.forEach((row) => frm.add_child("items", row));
 								frm.refresh_field("items");
 								calculate_total(frm);
 								frappe.show_alert({
-									message: __("{0} rejected item(s) pulled in from the Quality Inspection.", [
-										details.items.length,
-									]),
+									message: __(
+										"{0} rejected item(s) pulled in from the Quality Inspection.",
+										[details.items.length]
+									),
 									indicator: "green",
 								});
 							},
@@ -71,7 +80,8 @@ frappe.ui.form.on("Purchase Return", {
 		// this just avoids showing a button that would only error out for
 		// someone without the role, like Account Staff who can only read this.
 		const can_update_status =
-			frappe.user_roles.includes("Store Staff") || frappe.user_roles.includes("System Manager");
+			frappe.user_roles.includes("Store Staff") ||
+			frappe.user_roles.includes("System Manager");
 
 		if (frm.doc.status === "Submitted" && can_update_status) {
 			// A supplier resolves a return one of two ways - credit back, or
@@ -90,7 +100,9 @@ frappe.ui.form.on("Purchase Return", {
 					],
 					(values) => {
 						const method =
-							values.resolution === "Credit Received" ? "mark_credit_received" : "mark_replacement_sent";
+							values.resolution === "Credit Received"
+								? "mark_credit_received"
+								: "mark_replacement_sent";
 						frm.call(method).then(() => frm.reload_doc());
 					},
 					__("Mark Purchase Return Resolved")
@@ -101,29 +113,31 @@ frappe.ui.form.on("Purchase Return", {
 		if (frm.doc.status === "Replacement Pending") {
 			frm.add_custom_button(__("Create Purchase Receipt"), () => {
 				frappe.call({
-					method:
-						"metta.purchase_order.doctype.purchase_return.purchase_return.get_replacement_receipt_details",
+					method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_replacement_receipt_details",
 					args: { purchase_return: frm.doc.name },
 					callback(r) {
 						const details = r.message;
-						frappe.new_doc("Purchase Receipt", {
-							supplier: details.supplier,
-							purchase_order: details.purchase_order,
-							receiving_warehouse: details.receiving_warehouse,
-							replacement_for: details.replacement_for,
-						}).then(() => {
-							const new_frm = cur_frm;
-							new_frm.clear_table("items");
-							details.items.forEach((row) => new_frm.add_child("items", row));
-							new_frm.refresh_field("items");
-							new_frm.dirty();
-							frappe.show_alert({
-								message: __("{0} item(s) pulled in - fill in Batch No and Expiry Date once the replacement arrives.", [
-									details.items.length,
-								]),
-								indicator: "green",
+						frappe
+							.new_doc("Purchase Receipt", {
+								supplier: details.supplier,
+								purchase_order: details.purchase_order,
+								receiving_warehouse: details.receiving_warehouse,
+								replacement_for: details.replacement_for,
+							})
+							.then(() => {
+								const new_frm = cur_frm;
+								new_frm.clear_table("items");
+								details.items.forEach((row) => new_frm.add_child("items", row));
+								new_frm.refresh_field("items");
+								new_frm.dirty();
+								frappe.show_alert({
+									message: __(
+										"{0} item(s) pulled in - fill in Batch No and Expiry Date once the replacement arrives.",
+										[details.items.length]
+									),
+									indicator: "green",
+								});
 							});
-						});
 					},
 				});
 			}).addClass("btn-primary");
@@ -148,7 +162,10 @@ frappe.ui.form.on("Purchase Return Item", {
 		if (frm.doc.against_purchase_receipt) {
 			frappe.call({
 				method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_rate_for_item",
-				args: { against_purchase_receipt: frm.doc.against_purchase_receipt, item: row.item },
+				args: {
+					against_purchase_receipt: frm.doc.against_purchase_receipt,
+					item: row.item,
+				},
 				callback(r) {
 					frappe.model.set_value(cdt, cdn, "rate", flt(r.message));
 					calculate_amount(frm, cdt, cdn);
@@ -159,11 +176,24 @@ frappe.ui.form.on("Purchase Return Item", {
 			// same Purchase Receipt, not guessed from the Item master alone.
 			frappe.call({
 				method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_uom_details_for_item",
-				args: { against_purchase_receipt: frm.doc.against_purchase_receipt, item: row.item },
+				args: {
+					against_purchase_receipt: frm.doc.against_purchase_receipt,
+					item: row.item,
+				},
 				callback(r) {
 					const details = r.message || {};
-					frappe.model.set_value(cdt, cdn, "unit_of_measure", details.unit_of_measure || "");
-					frappe.model.set_value(cdt, cdn, "conversion_factor", flt(details.conversion_factor) || 1);
+					frappe.model.set_value(
+						cdt,
+						cdn,
+						"unit_of_measure",
+						details.unit_of_measure || ""
+					);
+					frappe.model.set_value(
+						cdt,
+						cdn,
+						"conversion_factor",
+						flt(details.conversion_factor) || 1
+					);
 					calculate_stock_qty(frm, cdt, cdn);
 				},
 			});
@@ -192,7 +222,12 @@ function calculate_amount(frm, cdt, cdn) {
 
 function calculate_stock_qty(frm, cdt, cdn) {
 	const row = locals[cdt][cdn];
-	frappe.model.set_value(cdt, cdn, "stock_qty", flt(row.qty_returned) * (flt(row.conversion_factor) || 1));
+	frappe.model.set_value(
+		cdt,
+		cdn,
+		"stock_qty",
+		flt(row.qty_returned) * (flt(row.conversion_factor) || 1)
+	);
 }
 
 function calculate_total(frm) {

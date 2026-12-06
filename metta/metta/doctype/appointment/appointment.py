@@ -26,9 +26,7 @@ class Appointment(Document):
 		# after the fact shouldn't be blocked by "that date is in the past" once
 		# it's already saved.
 		if self.is_new() and getdate(self.appointment_date) < getdate(today()):
-			frappe.throw(
-				_("Appointment Date cannot be in the past."), title=_("Invalid Appointment Date")
-			)
+			frappe.throw(_("Appointment Date cannot be in the past."), title=_("Invalid Appointment Date"))
 
 	def validate_doctor_not_on_leave(self):
 		# Checked ahead of validate_against_doctor_schedule() - a leave day
@@ -67,7 +65,10 @@ class Appointment(Document):
 		# This is the real gate against overbooking a slot - the client-side
 		# picker is just a convenience; this check can't be bypassed by the
 		# UI, an API call, or two staff booking at once.
-		if _count_booked_in_slot(self.doctor, self.appointment_date, slot, exclude=self.name) >= slot.max_patients:
+		if (
+			_count_booked_in_slot(self.doctor, self.appointment_date, slot, exclude=self.name)
+			>= slot.max_patients
+		):
 			frappe.throw(
 				_("The {0}-{1} slot for Dr {2} on {3} is fully booked.").format(
 					slot.from_time, slot.to_time, frappe.bold(self.doctor), self.appointment_date
@@ -100,7 +101,9 @@ def _count_booked_in_slot(doctor, appointment_date, slot, exclude=None):
 		filters["name"] = ["!=", exclude]
 	rows = frappe.get_all("Appointment", filters=filters, fields=["appointment_time"])
 	return sum(
-		1 for row in rows if get_time(slot.from_time) <= get_time(row.appointment_time) < get_time(slot.to_time)
+		1
+		for row in rows
+		if get_time(slot.from_time) <= get_time(row.appointment_time) < get_time(slot.to_time)
 	)
 
 
@@ -182,7 +185,10 @@ def get_available_doctors(appointment_date, appointment_time, exclude_appointmen
 		slot = _find_matching_slot(doctor, weekday, appointment_time)
 		if not slot:
 			continue
-		if _count_booked_in_slot(doctor, appointment_date, slot, exclude=exclude_appointment) >= slot.max_patients:
+		if (
+			_count_booked_in_slot(doctor, appointment_date, slot, exclude=exclude_appointment)
+			>= slot.max_patients
+		):
 			continue
 		available.append(doctor)
 	return available

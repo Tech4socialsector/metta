@@ -9,7 +9,9 @@ const FIXED_BILLING_CATEGORIES = ["General", "Staff", "Staff Dependent"];
 frappe.ui.form.on("Patient Registration", {
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Patient Registration Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Patient Registration Print")
+			);
 		}
 
 		// Autocomplete's own validate() blanks out anything typed that isn't
@@ -49,7 +51,10 @@ frappe.ui.form.on("Patient Registration", {
 			// "Woodstock Corporate", "Wynbrg") - not just one literally named
 			// "Corporate" - so anything other than the three fixed, no-company
 			// categories is company-driven and clears with it.
-			if (frm.doc.billing_category && !FIXED_BILLING_CATEGORIES.includes(frm.doc.billing_category)) {
+			if (
+				frm.doc.billing_category &&
+				!FIXED_BILLING_CATEGORIES.includes(frm.doc.billing_category)
+			) {
 				frm.set_value("billing_category", "");
 			}
 		}
@@ -58,7 +63,10 @@ frappe.ui.form.on("Patient Registration", {
 		// A Billing Category change that didn't come from corporate_customer
 		// itself (e.g. picked back to General by hand) leaves a mismatched
 		// Company sitting there otherwise - cleared so the two can't disagree.
-		if (FIXED_BILLING_CATEGORIES.includes(frm.doc.billing_category) && frm.doc.corporate_customer) {
+		if (
+			FIXED_BILLING_CATEGORIES.includes(frm.doc.billing_category) &&
+			frm.doc.corporate_customer
+		) {
 			frm.set_value("corporate_customer", "");
 		}
 		// Relationship no longer applies once Billing Category moves away from
@@ -89,7 +97,10 @@ frappe.ui.form.on("Patient Registration", {
 		if (!frm._chw_match_family_member) return;
 		frappe.call({
 			method: "metta.metta.doctype.patient_registration.patient_registration.link_chw_field_record",
-			args: { patient_registration: frm.doc.name, family_member: frm._chw_match_family_member },
+			args: {
+				patient_registration: frm.doc.name,
+				family_member: frm._chw_match_family_member,
+			},
 		});
 		frm._chw_match_family_member = null;
 	},
@@ -208,8 +219,14 @@ function update_charity_percent_label(frm) {
 		args: { billing_category: frm.doc.billing_category },
 		callback(r) {
 			const adjustment = r.message || {};
-			const is_increase = adjustment.charity_status === "Active" && adjustment.adjustment_type === "Increase";
-			frm.set_df_property("charity_percent", "label", is_increase ? __("TDS Percent") : __("Charity Percent"));
+			const is_increase =
+				adjustment.charity_status === "Active" &&
+				adjustment.adjustment_type === "Increase";
+			frm.set_df_property(
+				"charity_percent",
+				"label",
+				is_increase ? __("TDS Percent") : __("Charity Percent")
+			);
 			frm.refresh_field("charity_percent");
 		},
 	});
@@ -226,12 +243,20 @@ function check_duplicate_phone(frm) {
 			// A warning, not a block - two people can share one phone number,
 			// so Front Desk decides whether this is really the same patient.
 			const list = matches
-				.map((m) => `<li>${frappe.utils.escape_html(m.patient_name || m.name)} (${frappe.utils.escape_html(m.uid || m.name)})</li>`)
+				.map(
+					(m) =>
+						`<li>${frappe.utils.escape_html(
+							m.patient_name || m.name
+						)} (${frappe.utils.escape_html(m.uid || m.name)})</li>`
+				)
 				.join("");
 			frappe.msgprint({
 				title: __("Possible Duplicate Patient"),
 				indicator: "orange",
-				message: __("A patient with this phone number is already registered:") + `<ul>${list}</ul>` + __("Please confirm this isn't the same person before continuing."),
+				message:
+					__("A patient with this phone number is already registered:") +
+					`<ul>${list}</ul>` +
+					__("Please confirm this isn't the same person before continuing."),
 			});
 		},
 	});
@@ -262,7 +287,9 @@ function show_chw_match_dialog(frm, matches) {
 		<div class="chw-match-row" data-idx="${i}" style="cursor:pointer; padding:10px 12px; border:1px solid var(--border-color,#d1d8dd); border-radius:6px; margin-bottom:8px;">
 			<div style="font-weight:600;">${frappe.utils.escape_html(m.family_member || "")}</div>
 			<div class="text-muted" style="font-size:12px;">
-				${m.age != null ? __("Age") + " " + m.age : ""}${m.village ? " · " + frappe.utils.escape_html(m.village) : ""}${m.relationship ? " · " + frappe.utils.escape_html(m.relationship) : ""}
+				${m.age != null ? __("Age") + " " + m.age : ""}${
+		m.village ? " · " + frappe.utils.escape_html(m.village) : ""
+	}${m.relationship ? " · " + frappe.utils.escape_html(m.relationship) : ""}
 			</div>
 		</div>`;
 

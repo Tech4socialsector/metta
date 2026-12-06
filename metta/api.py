@@ -121,7 +121,11 @@ def _insert_op_visit(reg, visit_values, visit_has_own_category):
 		# On a returning patient's visit, Billing Category / Company Name are
 		# the visit's own editable fields in Desk (they only start from the
 		# patient's values), so what Front Desk chose is kept.
-		if visit_has_own_category and visit_field in ("billing_category", "company_name") and visit_field in visit_values:
+		if (
+			visit_has_own_category
+			and visit_field in ("billing_category", "company_name")
+			and visit_field in visit_values
+		):
 			continue
 		visit_values[visit_field] = reg.get(reg_field)
 	# A walk-in always starts as OP - Patient Visit's own validate refuses a

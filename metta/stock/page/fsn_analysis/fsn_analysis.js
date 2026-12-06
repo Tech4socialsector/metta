@@ -189,7 +189,12 @@ class MaterialAnalysis {
 			fieldtype: "Link",
 			options: "Warehouse",
 		});
-		this.item_field = field({ fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.item_field = field({
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 		this.item_type_field = field({
 			fieldname: "item_type",
 			label: __("Item Type"),
@@ -206,17 +211,29 @@ class MaterialAnalysis {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 		btn(__("Last 30 Days"), () =>
-			this.set_range(frappe.datetime.add_days(frappe.datetime.get_today(), -30), frappe.datetime.get_today())
+			this.set_range(
+				frappe.datetime.add_days(frappe.datetime.get_today(), -30),
+				frappe.datetime.get_today()
+			)
 		);
 		btn(__("Last 90 Days"), () =>
-			this.set_range(frappe.datetime.add_days(frappe.datetime.get_today(), -90), frappe.datetime.get_today())
+			this.set_range(
+				frappe.datetime.add_days(frappe.datetime.get_today(), -90),
+				frappe.datetime.get_today()
+			)
 		);
 	}
 
@@ -224,12 +241,17 @@ class MaterialAnalysis {
 		// set_value() is async (goes through frappe.run_serially) - Generate
 		// must wait on this or it reads the fields' old (still empty) value
 		// and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="ma-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
 	}
 
 	generate() {
@@ -281,7 +303,9 @@ class MaterialAnalysis {
 		`);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No stock movement found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No stock movement found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -370,8 +394,10 @@ class MaterialAnalysis {
 			`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`,
 		];
-		if (this.warehouse_field.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
-		if (this.item_type_field.get_value()) filter_bits.push(`${__("Item Type")}: ${this.item_type_field.get_value()}`);
+		if (this.warehouse_field.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
+		if (this.item_type_field.get_value())
+			filter_bits.push(`${__("Item Type")}: ${this.item_type_field.get_value()}`);
 
 		return {
 			title: __("FSN Analysis"),

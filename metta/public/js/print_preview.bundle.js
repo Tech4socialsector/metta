@@ -35,7 +35,9 @@ metta.print_preview.show = function (frm, print_format, opts) {
 					// scoped to just the document, not the whole Desk page behind it.
 					const print_window = window.open("", "_blank");
 					print_window.document.write(
-						`<html><head><title>${frappe.utils.escape_html(frm.doc.name)}</title></head><body>${html}</body></html>`
+						`<html><head><title>${frappe.utils.escape_html(
+							frm.doc.name
+						)}</title></head><body>${html}</body></html>`
 					);
 					print_window.document.close();
 					print_window.focus();

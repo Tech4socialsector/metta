@@ -52,7 +52,10 @@ class DiagnosticTest(Document):
 				"Doctor Consultation", self.doctor_consultation, "patient_consultation"
 			)
 		if self.patient_visit and (not self.sex or not self.age):
-			visit = frappe.db.get_value("Patient Visit", self.patient_visit, ["sex", "age", "dob"], as_dict=True) or {}
+			visit = (
+				frappe.db.get_value("Patient Visit", self.patient_visit, ["sex", "age", "dob"], as_dict=True)
+				or {}
+			)
 			self.sex = visit.get("sex")
 			# Age from date of birth when there is one: the stored age is text
 			# and was right only on the day of the visit.
@@ -155,7 +158,11 @@ class DiagnosticTest(Document):
 
 		if self.status == "Sample Collected":
 			if cint(frappe.db.get_single_value("Lab Settings", "pay_before_sample")) and not self.is_paid:
-				frappe.throw(_("This test is not paid yet. The patient must pay at Billing before the sample is taken."))
+				frappe.throw(
+					_(
+						"This test is not paid yet. The patient must pay at Billing before the sample is taken."
+					)
+				)
 			if not self.sample_collected_on:
 				self.sample_collected_on = now_datetime()
 			# The result is due turnaround-hours after collection; the worklist's
@@ -184,14 +191,18 @@ class DiagnosticTest(Document):
 					frappe.throw(_("Only a Lab Verifier can verify and report a lab test."))
 				same_ok = cint(frappe.db.get_single_value("Lab Settings", "allow_same_person_verify"))
 				if not same_ok and self.result_entered_by == frappe.session.user:
-					frappe.throw(_("The person who entered the result can't verify it. Ask another Lab Verifier."))
+					frappe.throw(
+						_("The person who entered the result can't verify it. Ask another Lab Verifier.")
+					)
 			# A critical value must have been phoned through before the report
 			# is released (NABL): who was told, and when.
 			if any(result_flag(r).startswith("Critical") for r in self.results) and not (
 				(self.critical_informed_to or "").strip() and self.critical_informed_on
 			):
 				frappe.throw(
-					_("This test has a critical result. Fill Informed To and Informed On (who was told, and when) before reporting.")
+					_(
+						"This test has a critical result. Fill Informed To and Informed On (who was told, and when) before reporting."
+					)
 				)
 			self.verified_by = frappe.session.user
 			self.verified_on = now_datetime()
@@ -204,7 +215,13 @@ class DiagnosticTest(Document):
 		# A Number row takes a number only, so the flag can always be worked
 		# out (commas in 12,400 are fine). Impossible-looking values are only
 		# warned about: the lab may have a real reason.
-		bad = [r.parameter for r in self.results if r.value_type == "Number" and (r.result_value or "").strip() and to_number(r.result_value) is None]
+		bad = [
+			r.parameter
+			for r in self.results
+			if r.value_type == "Number"
+			and (r.result_value or "").strip()
+			and to_number(r.result_value) is None
+		]
 		if bad:
 			frappe.throw(_("Enter a number for: {0}").format(", ".join(bad)))
 		before = self.get_doc_before_save()
@@ -212,7 +229,9 @@ class DiagnosticTest(Document):
 			odd = [f"{r.parameter} {r.result_value}" for r in self.results if looks_wrong(r)]
 			if odd:
 				frappe.msgprint(
-					_("Please check these values; they are far outside the normal range: {0}").format(", ".join(odd)),
+					_("Please check these values; they are far outside the normal range: {0}").format(
+						", ".join(odd)
+					),
 					indicator="orange",
 					alert=True,
 				)
@@ -308,7 +327,9 @@ def reject_sample(test, reason, note=None):
 		done = [t.name for t in names if t.status != "Sample Collected"]
 		if done:
 			frappe.throw(
-				_("Sample {0} already has results for {1}; it can't be rejected.").format(doc.lab_sample, ", ".join(done))
+				_("Sample {0} already has results for {1}; it can't be rejected.").format(
+					doc.lab_sample, ", ".join(done)
+				)
 			)
 		names = [t.name for t in names]
 		frappe.db.set_value(
@@ -339,7 +360,9 @@ def reject_sample(test, reason, note=None):
 		t.rejected_by = frappe.session.user
 		t.rejected_on = now_datetime()
 		t.save()
-		t.add_comment("Comment", _("Sample {0} rejected ({1}). Collect a new sample.").format(sample or "", why))
+		t.add_comment(
+			"Comment", _("Sample {0} rejected ({1}). Collect a new sample.").format(sample or "", why)
+		)
 	return names
 
 
@@ -360,22 +383,44 @@ def get_collection_queue(patient_visit=None):
 	tests = frappe.get_all(
 		"Diagnostic Test",
 		filters=filters,
-		fields=["name", "item_name", "test_type", "patient_visit", "patient_name", "lab_test_template", "ordered_on", "reject_reason"],
+		fields=[
+			"name",
+			"item_name",
+			"test_type",
+			"patient_visit",
+			"patient_name",
+			"lab_test_template",
+			"ordered_on",
+			"reject_reason",
+		],
 		order_by="ordered_on asc",
 	)
 	templates = {t.lab_test_template for t in tests if t.lab_test_template}
-	sample_of = dict(
-		frappe.get_all(
-			"Lab Test Template", filters={"name": ["in", list(templates)]}, fields=["name", "sample_type"], as_list=True
+	sample_of = (
+		dict(
+			frappe.get_all(
+				"Lab Test Template",
+				filters={"name": ["in", list(templates)]},
+				fields=["name", "sample_type"],
+				as_list=True,
+			)
 		)
-	) if templates else {}
+		if templates
+		else {}
+	)
 	types = {s for s in sample_of.values() if s}
-	type_info = {
-		s.name: s
-		for s in frappe.get_all(
-			"Lab Sample Type", filters={"name": ["in", list(types)]}, fields=["name", "container", "tube_colour", "volume"]
-		)
-	} if types else {}
+	type_info = (
+		{
+			s.name: s
+			for s in frappe.get_all(
+				"Lab Sample Type",
+				filters={"name": ["in", list(types)]},
+				fields=["name", "container", "tube_colour", "volume"],
+			)
+		}
+		if types
+		else {}
+	)
 
 	groups = {}
 	for t in tests:
@@ -433,7 +478,10 @@ def collect_samples(tests):
 		doc.status = "Sample Collected"
 		doc.save()
 
-	return [{"sample": s.name, "sample_type": s.sample_type, "patient_name": s.patient_name} for s in samples.values()]
+	return [
+		{"sample": s.name, "sample_type": s.sample_type, "patient_name": s.patient_name}
+		for s in samples.values()
+	]
 
 
 def update_paid_from_bill(bill, method=None):
@@ -488,7 +536,12 @@ def find_paid_bill(doc):
 		return None
 	rows = frappe.get_all(
 		"Sales Bill Item",
-		filters={"parenttype": "Billing", "parentfield": "service_items", "parent": ["in", bills], "item": doc.item},
+		filters={
+			"parenttype": "Billing",
+			"parentfield": "service_items",
+			"parent": ["in", bills],
+			"item": doc.item,
+		},
 		pluck="parent",
 		limit=1,
 	)

@@ -221,7 +221,9 @@ def get_charity(from_date, to_date):
 
 	return {
 		"summary": summary,
-		"details": [{"category": _charity_display_label(c), **_op_ip_rows(details[c], "label")} for c in order],
+		"details": [
+			{"category": _charity_display_label(c), **_op_ip_rows(details[c], "label")} for c in order
+		],
 	}
 
 
@@ -665,7 +667,12 @@ def get_user_charity_detail(owner, category, from_date, to_date):
 			AND sale_datetime BETWEEN %(from_date)s AND %(to_date)s
 		ORDER BY sale_datetime
 		""",
-		{"owner": owner, "category": category, "from_date": f"{from_date} 00:00:00", "to_date": f"{to_date} 23:59:59"},
+		{
+			"owner": owner,
+			"category": category,
+			"from_date": f"{from_date} 00:00:00",
+			"to_date": f"{to_date} 23:59:59",
+		},
 		as_dict=True,
 	)
 	registrations = frappe.db.sql(

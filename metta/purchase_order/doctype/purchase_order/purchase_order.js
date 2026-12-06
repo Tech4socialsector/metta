@@ -37,14 +37,18 @@ frappe.ui.form.on("Purchase Order", {
 			frappe.msgprint({
 				title: __("Invalid Expected Delivery Date"),
 				indicator: "red",
-				message: __("Expected Delivery cannot be a date in the past. Please pick today or a later date."),
+				message: __(
+					"Expected Delivery cannot be a date in the past. Please pick today or a later date."
+				),
 			});
 			frm.set_value("expected_delivery", "");
 		}
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Purchase Order Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Purchase Order Print")
+			);
 		}
 		calculate_total(frm);
 		frm.toggle_display("item_search_area", frm.doc.docstatus === 0);
@@ -56,7 +60,9 @@ frappe.ui.form.on("Purchase Order", {
 		// The real gate is server-side (validate_can_approve) - this just
 		// avoids showing a button that would only error out for someone
 		// without the role, like Store Staff who created the order.
-		const can_approve = frappe.user_roles.includes("Purchase Approver") || frappe.user_roles.includes("System Manager");
+		const can_approve =
+			frappe.user_roles.includes("Purchase Approver") ||
+			frappe.user_roles.includes("System Manager");
 
 		if (frm.doc.status === "Pending Approval" && can_approve) {
 			frm.add_custom_button(__("Approve"), () => {
@@ -73,7 +79,9 @@ frappe.ui.form.on("Purchase Order", {
 						},
 					],
 					(values) => {
-						frm.call("reject_order", { reason: values.reason }).then(() => frm.reload_doc());
+						frm.call("reject_order", { reason: values.reason }).then(() =>
+							frm.reload_doc()
+						);
 					},
 					__("Reject Purchase Order")
 				);
@@ -83,7 +91,9 @@ frappe.ui.form.on("Purchase Order", {
 		// Fulfilling the order (dispatch, closing it out) is Store Staff's job,
 		// not the Approver's - same "hide it, and enforce it server-side too"
 		// treatment as the Approve/Reject buttons above.
-		const can_fulfill = frappe.user_roles.includes("Store Staff") || frappe.user_roles.includes("System Manager");
+		const can_fulfill =
+			frappe.user_roles.includes("Store Staff") ||
+			frappe.user_roles.includes("System Manager");
 
 		if (frm.doc.status === "Approved" && can_fulfill) {
 			frm.add_custom_button(__("Mark Sent to Dealer"), () => {
@@ -108,26 +118,30 @@ frappe.ui.form.on("Purchase Order", {
 					callback(r) {
 						const rows = r.message || [];
 						if (!rows.length) {
-							frappe.msgprint(__("Nothing pending to receive on this Purchase Order."));
+							frappe.msgprint(
+								__("Nothing pending to receive on this Purchase Order.")
+							);
 							return;
 						}
-						frappe.new_doc("Purchase Receipt", {
-							supplier: frm.doc.supplier,
-							purchase_order: frm.doc.name,
-						}).then(() => {
-							const new_frm = cur_frm;
-							new_frm.clear_table("items");
-							rows.forEach((row) => new_frm.add_child("items", row));
-							new_frm.refresh_field("items");
-							new_frm.dirty();
-							frappe.show_alert({
-								message: __(
-									"{0} item(s) pulled in - fill in Receiving Warehouse, Batch No and Expiry Date, then confirm Qty Received.",
-									[rows.length]
-								),
-								indicator: "green",
+						frappe
+							.new_doc("Purchase Receipt", {
+								supplier: frm.doc.supplier,
+								purchase_order: frm.doc.name,
+							})
+							.then(() => {
+								const new_frm = cur_frm;
+								new_frm.clear_table("items");
+								rows.forEach((row) => new_frm.add_child("items", row));
+								new_frm.refresh_field("items");
+								new_frm.dirty();
+								frappe.show_alert({
+									message: __(
+										"{0} item(s) pulled in - fill in Receiving Warehouse, Batch No and Expiry Date, then confirm Qty Received.",
+										[rows.length]
+									),
+									indicator: "green",
+								});
 							});
-						});
 					},
 				});
 			}).addClass("btn-primary");
@@ -162,7 +176,12 @@ frappe.ui.form.on("Purchase Order Item", {
 			args: { item: row.item },
 			callback(r) {
 				const defaults = r.message || {};
-				frappe.model.set_value(cdt, cdn, "unit_of_measure", defaults.unit_of_measure || "");
+				frappe.model.set_value(
+					cdt,
+					cdn,
+					"unit_of_measure",
+					defaults.unit_of_measure || ""
+				);
 				frappe.model.set_value(cdt, cdn, "packing", cint(defaults.packing));
 				frappe.model.set_value(cdt, cdn, "pack_type", defaults.pack_type || "");
 			},
@@ -255,7 +274,12 @@ function render_item_search(frm) {
 	// Pack picks from Unit of Measure (Strip, Box, Bottle...), so a new
 	// pack the admin adds there is offered here straight away.
 	const pack_ctl = frappe.ui.form.make_control({
-		df: { fieldtype: "Link", options: "Unit of Measure", fieldname: "po_item_pack", change: () => show_line() },
+		df: {
+			fieldtype: "Link",
+			options: "Unit of Measure",
+			fieldname: "po_item_pack",
+			change: () => show_line(),
+		},
 		parent: wrapper.find(".po-item-pack-ctl"),
 		render_input: true,
 	});
@@ -274,15 +298,25 @@ function render_item_search(frm) {
 	// "50 Strip × 10 Tablet = 500 Tablet".
 	const show_line = () => {
 		if (!selected) return;
-		const text = pack_sentence($pack.val(), cint($packing.val()), cint($qty.val()), selected_uom);
-		$selectedNote.text(__("Selected: {0} ({1})", [selected.name, selected.item_code]) + (text ? ` · ${text}` : ""));
+		const text = pack_sentence(
+			$pack.val(),
+			cint($packing.val()),
+			cint($qty.val()),
+			selected_uom
+		);
+		$selectedNote.text(
+			__("Selected: {0} ({1})", [selected.name, selected.item_code]) +
+				(text ? ` · ${text}` : "")
+		);
 	};
 	$packing.on("input", show_line);
 	$qty.on("input", show_line);
 
 	const render_results = (rows) => {
 		if (!rows || !rows.length) {
-			$results.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`).show();
+			$results
+				.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`)
+				.show();
 			return;
 		}
 		const header = `
@@ -364,7 +398,9 @@ function render_item_search(frm) {
 			return;
 		}
 		if (!$pack.val()) {
-			frappe.msgprint(__("Please pick the Pack (Strip, Box, Bottle...) the supplier sends it in."));
+			frappe.msgprint(
+				__("Please pick the Pack (Strip, Box, Bottle...) the supplier sends it in.")
+			);
 			return;
 		}
 		const packing_input = cint($packing.val());

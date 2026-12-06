@@ -32,7 +32,9 @@ frappe.ui.form.on("Stock Indent", {
 			frappe.msgprint({
 				title: __("Invalid Required By Date"),
 				indicator: "red",
-				message: __("Required By cannot be a date in the past. Please pick today or a later date."),
+				message: __(
+					"Required By cannot be a date in the past. Please pick today or a later date."
+				),
 			});
 			frm.set_value("required_by", "");
 		}
@@ -102,7 +104,9 @@ function render_item_search(frm) {
 
 	const render_results = (rows) => {
 		if (!rows || !rows.length) {
-			$results.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`).show();
+			$results
+				.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`)
+				.show();
 			return;
 		}
 		const header = `
@@ -147,8 +151,7 @@ function render_item_search(frm) {
 			return;
 		}
 		frappe.call({
-			method:
-				"metta.purchase_request.doctype.stock_indent.stock_indent.search_items_for_indent",
+			method: "metta.purchase_request.doctype.stock_indent.stock_indent.search_items_for_indent",
 			args: { warehouse: frm.doc.requesting_warehouse, search_term: term },
 			callback(r) {
 				render_results(r.message);

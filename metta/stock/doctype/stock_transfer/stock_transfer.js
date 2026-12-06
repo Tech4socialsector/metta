@@ -9,7 +9,9 @@ frappe.ui.form.on("Stock Transfer", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Stock Transfer Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Stock Transfer Print")
+			);
 		}
 		if (frm.is_new() && !frm.doc.issued_by) {
 			frm.set_value("issued_by", frappe.session.user);
@@ -19,9 +21,10 @@ frappe.ui.form.on("Stock Transfer", {
 		if (frm.doc.docstatus === 1 && frm.doc.status === "Dispatched") {
 			frm.add_custom_button(__("Confirm Receipt"), () => {
 				frappe.confirm(
-					__("Confirm the quantities received at {0}? This will add them to that warehouse's stock.", [
-						frm.doc.to_warehouse,
-					]),
+					__(
+						"Confirm the quantities received at {0}? This will add them to that warehouse's stock.",
+						[frm.doc.to_warehouse]
+					),
 					() => {
 						frm.call("confirm_receipt").then(() => frm.reload_doc());
 					}
@@ -37,27 +40,31 @@ frappe.ui.form.on("Stock Transfer", {
 					callback(r) {
 						const details = r.message;
 						if (!details || !details.items.length) {
-							frappe.msgprint(__("Nothing was actually received on this transfer to return."));
+							frappe.msgprint(
+								__("Nothing was actually received on this transfer to return.")
+							);
 							return;
 						}
-						frappe.new_doc("Stock Transfer", {
-							from_warehouse: details.from_warehouse,
-							to_warehouse: details.to_warehouse,
-							against_transfer: details.against_transfer,
-						}).then(() => {
-							const new_frm = cur_frm;
-							new_frm.clear_table("items");
-							details.items.forEach((row) => new_frm.add_child("items", row));
-							new_frm.refresh_field("items");
-							new_frm.dirty();
-							frappe.show_alert({
-								message: __(
-									"{0} item(s) pulled in - fill in Batch No, and change To Warehouse if this is going somewhere other than back to {1}.",
-									[details.items.length, details.to_warehouse]
-								),
-								indicator: "green",
+						frappe
+							.new_doc("Stock Transfer", {
+								from_warehouse: details.from_warehouse,
+								to_warehouse: details.to_warehouse,
+								against_transfer: details.against_transfer,
+							})
+							.then(() => {
+								const new_frm = cur_frm;
+								new_frm.clear_table("items");
+								details.items.forEach((row) => new_frm.add_child("items", row));
+								new_frm.refresh_field("items");
+								new_frm.dirty();
+								frappe.show_alert({
+									message: __(
+										"{0} item(s) pulled in - fill in Batch No, and change To Warehouse if this is going somewhere other than back to {1}.",
+										[details.items.length, details.to_warehouse]
+									),
+									indicator: "green",
+								});
 							});
-						});
 					},
 				});
 			});
@@ -114,17 +121,26 @@ frappe.ui.form.on("Stock Transfer", {
 	// only appear after saving once, not the moment an Indent is picked.
 	against_indent(frm) {
 		if (frm.doc.against_indent) {
-			frappe.db.get_value("Stock Indent", frm.doc.against_indent, "requesting_warehouse", (r) => {
-				if (r && r.requesting_warehouse) {
-					frm.set_value("to_warehouse", r.requesting_warehouse);
+			frappe.db.get_value(
+				"Stock Indent",
+				frm.doc.against_indent,
+				"requesting_warehouse",
+				(r) => {
+					if (r && r.requesting_warehouse) {
+						frm.set_value("to_warehouse", r.requesting_warehouse);
+					}
 				}
-			});
+			);
 			// Central Store is always who fulfils an Indent - a sub-store can
 			// never be the requester (enforced on Stock Indent itself), so
 			// there's nothing to actually choose here unless it's already set.
 			if (!frm.doc.from_warehouse) {
 				frappe.db
-					.get_list("Warehouse", { filters: { warehouse_type: "Central Store" }, fields: ["name"], limit: 1 })
+					.get_list("Warehouse", {
+						filters: { warehouse_type: "Central Store" },
+						fields: ["name"],
+						limit: 1,
+					})
 					.then((rows) => {
 						if (rows.length) frm.set_value("from_warehouse", rows[0].name);
 					});
@@ -145,7 +161,9 @@ function show_get_items_button(frm) {
 
 	frm.add_custom_button(__("Get Items From Stock Indent"), () => {
 		if (!frm.doc.from_warehouse) {
-			frappe.msgprint(__("Please set From Warehouse first, so Available Qty can be checked against it."));
+			frappe.msgprint(
+				__("Please set From Warehouse first, so Available Qty can be checked against it.")
+			);
 			return;
 		}
 		frappe.call({
@@ -163,9 +181,10 @@ function show_get_items_button(frm) {
 				rows.forEach((row) => frm.add_child("items", row));
 				frm.refresh_field("items");
 				frappe.show_alert({
-					message: __("{0} item(s) pulled in - fill in Batch No for each before submitting.", [
-						rows.length,
-					]),
+					message: __(
+						"{0} item(s) pulled in - fill in Batch No for each before submitting.",
+						[rows.length]
+					),
 					indicator: "green",
 				});
 			},
@@ -188,8 +207,7 @@ frappe.ui.form.on("Stock Transfer Item", {
 		// convenience - still just a starting point, not a lock; change it
 		// if this transfer is actually moving stock from a different batch.
 		frappe.call({
-			method:
-				"metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
+			method: "metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
 			args: { item: row.item },
 			callback(r) {
 				const batch = r.message;

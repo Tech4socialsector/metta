@@ -5,7 +5,6 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, today
 
-
 STATUS_ALL = "All"
 STATUS_EXPIRED = "Expired"
 STATUS_EXPIRING_30 = "Expiring in 30 Days"
@@ -15,7 +14,9 @@ STATUS_SAFE = "Safe"
 
 
 @frappe.whitelist()
-def get_data(as_on_date=None, warehouse=None, item=None, item_type=None, batch_no=None, status=None, supplier=None):
+def get_data(
+	as_on_date=None, warehouse=None, item=None, item_type=None, batch_no=None, status=None, supplier=None
+):
 	"""Return on-hand stock by item, warehouse, and batch as at the requested date."""
 	frappe.has_permission("Batch", "read", throw=True)
 	frappe.has_permission("Stock Ledger Entry", "read", throw=True)
@@ -24,7 +25,11 @@ def get_data(as_on_date=None, warehouse=None, item=None, item_type=None, batch_n
 	if as_on_date > getdate(today()):
 		frappe.throw(_("As on Date cannot be in the future."), title=_("Invalid Date"))
 
-	conditions = ["sle.posting_datetime <= %(as_on_datetime)s", "sle.batch_no IS NOT NULL", "sle.batch_no != ''"]
+	conditions = [
+		"sle.posting_datetime <= %(as_on_datetime)s",
+		"sle.batch_no IS NOT NULL",
+		"sle.batch_no != ''",
+	]
 	values = {"as_on_datetime": f"{as_on_date} 23:59:59"}
 	if warehouse:
 		conditions.append("sle.warehouse = %(warehouse)s")
@@ -98,5 +103,11 @@ def get_data(as_on_date=None, warehouse=None, item=None, item_type=None, batch_n
 		rows = [row for row in rows if row.status == status]
 
 	# The most urgent usable stock is deliberately listed first.
-	rows.sort(key=lambda row: (row.days_to_expiry if row.days_to_expiry is not None else 999999, row.item, row.batch_no))
+	rows.sort(
+		key=lambda row: (
+			row.days_to_expiry if row.days_to_expiry is not None else 999999,
+			row.item,
+			row.batch_no,
+		)
+	)
 	return rows

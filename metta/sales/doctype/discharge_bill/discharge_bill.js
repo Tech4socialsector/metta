@@ -20,7 +20,12 @@ frappe.ui.form.on("Discharge Bill", {
 		const show_id_not_title = function (value) {
 			value = this.value || value;
 			const doc = this.doc || (this.frm && this.frm.doc);
-			const display_value = frappe.format(value, this.df, { no_icon: true, inline: true, label: value }, doc);
+			const display_value = frappe.format(
+				value,
+				this.df,
+				{ no_icon: true, inline: true, label: value },
+				doc
+			);
 			if (this.disp_area) $(this.disp_area).html(display_value);
 		};
 		frm.fields_dict.op_id.set_disp_area = show_id_not_title;
@@ -42,7 +47,13 @@ frappe.ui.form.on("Discharge Bill", {
 					const dialog = new frappe.ui.Dialog({
 						title: __("Discharge Bill"),
 						size: "large",
-						fields: [{ fieldtype: "HTML", fieldname: "discharge_bill_preview", options: bill_html }],
+						fields: [
+							{
+								fieldtype: "HTML",
+								fieldname: "discharge_bill_preview",
+								options: bill_html,
+							},
+						],
 						primary_action_label: __("Print"),
 						primary_action() {
 							const print_window = window.open("", "_blank");
@@ -78,9 +89,14 @@ frappe.ui.form.on("Discharge Bill", {
 		if (!frm.doc.ip_id) {
 			frm.clear_table("bill_items");
 			frm.refresh_field("bill_items");
-			["total_billed", "advance_paid", "advance_balance", "advance_adjusted", "amount_collected", "balance_due"].forEach(
-				(f) => frm.set_value(f, 0)
-			);
+			[
+				"total_billed",
+				"advance_paid",
+				"advance_balance",
+				"advance_adjusted",
+				"amount_collected",
+				"balance_due",
+			].forEach((f) => frm.set_value(f, 0));
 			return;
 		}
 		frappe.call({

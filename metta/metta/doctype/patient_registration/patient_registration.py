@@ -1,9 +1,8 @@
 # Copyright (c) 2026, tfss and contributors
 # For license information, please see license.txt
 
-import requests
-
 import frappe
+import requests
 from frappe.model.document import Document
 from frappe.utils import flt, getdate, today
 
@@ -56,7 +55,8 @@ class PatientRegistration(Document):
 			# the API can't smuggle in a rate that doesn't match this
 			# category's own current one.
 			self.charity_percent = (
-				frappe.db.get_value("Category Price Adjustment", self.billing_category, "charity_percent") or 0
+				frappe.db.get_value("Category Price Adjustment", self.billing_category, "charity_percent")
+				or 0
 			)
 
 	def validate_staff_dependent(self):
@@ -87,9 +87,7 @@ def find_possible_duplicates(phone, exclude=None):
 	filters = {"phone": phone}
 	if exclude:
 		filters["name"] = ["!=", exclude]
-	return frappe.get_all(
-		"Patient Registration", filters=filters, fields=["name", "patient_name", "uid"]
-	)
+	return frappe.get_all("Patient Registration", filters=filters, fields=["name", "patient_name", "uid"])
 
 
 @frappe.whitelist()
@@ -100,9 +98,12 @@ def get_category_adjustment(billing_category):
 	frappe.has_permission("Patient Registration", "read", throw=True)
 	if not billing_category:
 		return {}
-	return frappe.db.get_value(
-		"Category Price Adjustment", billing_category, ["adjustment_type", "charity_status"], as_dict=True
-	) or {}
+	return (
+		frappe.db.get_value(
+			"Category Price Adjustment", billing_category, ["adjustment_type", "charity_status"], as_dict=True
+		)
+		or {}
+	)
 
 
 # CHW's own Select options for gender don't line up one-to-one with Patient
@@ -145,7 +146,11 @@ def link_chw_field_record(patient_registration, family_member):
 			frappe._("This Community Health record is already linked to {0}.").format(already_linked)
 		)
 	frappe.db.set_value(
-		"Family members", family_member, "hmis_patient_registration", patient_registration, update_modified=False
+		"Family members",
+		family_member,
+		"hmis_patient_registration",
+		patient_registration,
+		update_modified=False,
 	)
 
 
@@ -172,7 +177,9 @@ def get_location_by_pincode(pincode):
 		response.raise_for_status()
 		result = response.json()
 	except requests.RequestException:
-		frappe.throw(frappe._("Could not reach the Pin Code lookup service - check your internet connection."))
+		frappe.throw(
+			frappe._("Could not reach the Pin Code lookup service - check your internet connection.")
+		)
 
 	entry = result[0] if result else {}
 	if entry.get("Status") != "Success" or not entry.get("PostOffice"):
@@ -207,7 +214,9 @@ def check_dependent_aged_out(dependent_relationship, age):
 	# Only a Son/Daughter ages out - Husband/Wife/Father/Mother never do,
 	# since a spouse or parent's own age has no bearing on their dependent
 	# status (see CHILD_RELATIONSHIPS above).
-	return dependent_relationship in CHILD_RELATIONSHIPS and age is not None and age >= DEPENDENT_CHILD_AGE_LIMIT
+	return (
+		dependent_relationship in CHILD_RELATIONSHIPS and age is not None and age >= DEPENDENT_CHILD_AGE_LIMIT
+	)
 
 
 def ensure_default_billing_categories():

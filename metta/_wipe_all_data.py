@@ -14,7 +14,9 @@ def run():
 		if count_before:
 			print(f"{doctype}: cleared {count_before} record(s)")
 
-	child_doctypes = frappe.get_all("DocType", filters={"module": ["in", modules], "istable": 1}, pluck="name")
+	child_doctypes = frappe.get_all(
+		"DocType", filters={"module": ["in", modules], "istable": 1}, pluck="name"
+	)
 	for doctype in child_doctypes:
 		table = f"tab{doctype}"
 		frappe.db.sql(f"DELETE FROM `{table}`")

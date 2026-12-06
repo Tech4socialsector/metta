@@ -227,13 +227,19 @@ class OutletwiseStockTransferSummary {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
 		btn(__("Today"), () => this.set_range_today());
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range_today() {
@@ -245,13 +251,20 @@ class OutletwiseStockTransferSummary {
 		// set_value() is async (goes through frappe.run_serially) - callers
 		// must wait on this before triggering Generate, or it reads the
 		// fields' old (still empty) value and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="owsts-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
-		this.table_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
+		this.table_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate() {
@@ -322,7 +335,8 @@ class OutletwiseStockTransferSummary {
 			filter_bits.push(`${__("From Warehouse")}: ${this.from_warehouse_field.get_value()}`);
 		if (this.to_warehouse_field.get_value())
 			filter_bits.push(`${__("To Warehouse")}: ${this.to_warehouse_field.get_value()}`);
-		if (this.status_field.get_value()) filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
+		if (this.status_field.get_value())
+			filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
 
 		return {
 			title: __("Outletwise Stock Transfer Summary"),
@@ -341,7 +355,9 @@ class OutletwiseStockTransferSummary {
 		const transfer_count = new Set(rows.map((r) => r.stock_transfer)).size;
 		const total_dispatched = rows.reduce((sum, row) => sum + flt(row.qty_dispatched), 0);
 		const total_confirmed = rows.reduce((sum, row) => sum + flt(row.qty_confirmed), 0);
-		const discrepancy_count = new Set(rows.filter((r) => r.has_discrepancy).map((r) => r.stock_transfer)).size;
+		const discrepancy_count = new Set(
+			rows.filter((r) => r.has_discrepancy).map((r) => r.stock_transfer)
+		).size;
 
 		this.cards_area.html(`
 			<div class="owsts-card">
@@ -363,7 +379,9 @@ class OutletwiseStockTransferSummary {
 		`);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No Stock Transfers found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No Stock Transfers found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -417,21 +435,29 @@ class OutletwiseStockTransferSummary {
 
 				const group_row = `
 				<tr class="owsts-group-row ${row_class}">
-					<td class="owsts-toggle" data-target="${g.stock_transfer}" style="cursor: pointer; text-align: center;">▶</td>
+					<td class="owsts-toggle" data-target="${
+						g.stock_transfer
+					}" style="cursor: pointer; text-align: center;">▶</td>
 					<td>${format_ddmmyy(g.dispatch_date_time)}</td>
 					<td><a href="/app/stock-transfer/${g.stock_transfer}">${g.stock_transfer}</a></td>
 					<td>${frappe.utils.escape_html(g.from_warehouse || "")}</td>
 					<td>${frappe.utils.escape_html(g.to_warehouse || "")}</td>
 					<td class="text-center">
-						<span class="indicator-pill gray"><span>${g.item_count} ${g.item_count === 1 ? __("item") : __("items")}</span></span>
+						<span class="indicator-pill gray"><span>${g.item_count} ${
+					g.item_count === 1 ? __("item") : __("items")
+				}</span></span>
 					</td>
 					<td class="text-center">${g.total_dispatched}</td>
 					<td class="text-center">${g.total_confirmed}</td>
-					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(g.status || "")}</span></span></td>
+					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(
+					g.status || ""
+				)}</span></span></td>
 				</tr>`;
 
 				const detail_header = `
-				<tr class="owsts-detail-row owsts-detail-header" data-parent="${g.stock_transfer}" style="display: none;">
+				<tr class="owsts-detail-row owsts-detail-header" data-parent="${
+					g.stock_transfer
+				}" style="display: none;">
 					<td></td>
 					<td></td>
 					<td>${__("Item Code")}</td>
@@ -482,7 +508,9 @@ class OutletwiseStockTransferSummary {
 		this.table_area.find(".owsts-toggle").on("click", (e) => {
 			const $toggle = $(e.currentTarget);
 			const target = $toggle.data("target");
-			const $detail_rows = this.table_area.find(`.owsts-detail-row[data-parent="${target}"]`);
+			const $detail_rows = this.table_area.find(
+				`.owsts-detail-row[data-parent="${target}"]`
+			);
 			const now_open = $detail_rows.first().is(":visible");
 			$detail_rows.toggle(!now_open);
 			$toggle.text(now_open ? "▶" : "▼");

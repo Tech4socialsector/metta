@@ -30,7 +30,11 @@ frappe.ui.form.on("Service Rate List", {
 				(values) => {
 					frappe.call({
 						method: "metta.master.doctype.service_rate_list.service_rate_list.update_rate",
-						args: { name: frm.doc.name, new_rate: values.new_rate, new_start_date: values.new_start_date },
+						args: {
+							name: frm.doc.name,
+							new_rate: values.new_rate,
+							new_start_date: values.new_start_date,
+						},
 						freeze: true,
 						callback: () => frm.reload_doc(),
 					});

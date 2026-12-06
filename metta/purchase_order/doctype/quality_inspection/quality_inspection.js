@@ -11,7 +11,9 @@ frappe.ui.form.on("Quality Inspection", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Quality Inspection Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Quality Inspection Print")
+			);
 		}
 		if (frm.is_new() && !frm.doc.inspected_by) {
 			frm.set_value("inspected_by", frappe.session.user);
@@ -53,9 +55,10 @@ function show_get_items_button(frm) {
 				rows.forEach((row) => frm.add_child("items", row));
 				frm.refresh_field("items");
 				frappe.show_alert({
-					message: __("{0} item(s) pulled in with Batch No, Expiry Date and Qty already filled in - just record the inspection result.", [
-						rows.length,
-					]),
+					message: __(
+						"{0} item(s) pulled in with Batch No, Expiry Date and Qty already filled in - just record the inspection result.",
+						[rows.length]
+					),
 					indicator: "green",
 				});
 			},
@@ -75,8 +78,7 @@ function show_create_return_button(frm) {
 	// A Quality Inspection should only ever produce one Purchase Return - if
 	// one already exists, offer to view it instead of risking a duplicate.
 	frappe.call({
-		method:
-			"metta.purchase_order.doctype.purchase_return.purchase_return.get_existing_return_for_quality_inspection",
+		method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_existing_return_for_quality_inspection",
 		args: { quality_inspection: frm.doc.name },
 		callback(r) {
 			if (r.message) {
@@ -88,33 +90,37 @@ function show_create_return_button(frm) {
 
 			frm.add_custom_button(__("Create Purchase Return"), () => {
 				frappe.call({
-					method:
-						"metta.purchase_order.doctype.purchase_return.purchase_return.get_return_details_from_quality_inspection",
+					method: "metta.purchase_order.doctype.purchase_return.purchase_return.get_return_details_from_quality_inspection",
 					args: { quality_inspection: frm.doc.name },
 					callback(r2) {
 						const details = r2.message;
 						if (!details || !details.items.length) {
-							frappe.msgprint(__("No rejected items with a rejected quantity found to return."));
+							frappe.msgprint(
+								__("No rejected items with a rejected quantity found to return.")
+							);
 							return;
 						}
-						frappe.new_doc("Purchase Return", {
-							supplier: details.supplier,
-							against_purchase_receipt: details.against_purchase_receipt,
-							from_warehouse: details.from_warehouse,
-							quality_inspection: frm.doc.name,
-						}).then(() => {
-							const new_frm = cur_frm;
-							new_frm.clear_table("items");
-							details.items.forEach((row) => new_frm.add_child("items", row));
-							new_frm.refresh_field("items");
-							new_frm.dirty();
-							frappe.show_alert({
-								message: __("{0} rejected item(s) pulled in - review and Submit.", [
-									details.items.length,
-								]),
-								indicator: "green",
+						frappe
+							.new_doc("Purchase Return", {
+								supplier: details.supplier,
+								against_purchase_receipt: details.against_purchase_receipt,
+								from_warehouse: details.from_warehouse,
+								quality_inspection: frm.doc.name,
+							})
+							.then(() => {
+								const new_frm = cur_frm;
+								new_frm.clear_table("items");
+								details.items.forEach((row) => new_frm.add_child("items", row));
+								new_frm.refresh_field("items");
+								new_frm.dirty();
+								frappe.show_alert({
+									message: __(
+										"{0} rejected item(s) pulled in - review and Submit.",
+										[details.items.length]
+									),
+									indicator: "green",
+								});
 							});
-						});
 					},
 				});
 			}).addClass("btn-primary");

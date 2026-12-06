@@ -125,9 +125,9 @@ class DoctorConsultation(Document):
 		assigned_doctor = frappe.db.get_value("Patient Visit", self.patient_consultation, "doctor_name")
 		if assigned_doctor != self.doctor:
 			frappe.throw(
-				_("This visit ({0}) is assigned to a different doctor - you can only consult on your own patients.").format(
-					self.patient_consultation
-				),
+				_(
+					"This visit ({0}) is assigned to a different doctor - you can only consult on your own patients."
+				).format(self.patient_consultation),
 				title=_("Not Your Patient"),
 			)
 
@@ -256,7 +256,14 @@ def get_patient_history(patient_consultation, exclude=None):
 	rows = frappe.get_all(
 		"Doctor Consultation",
 		filters=filters,
-		fields=["name", "patient_consultation", "doctor", "consultation_datetime", "diagnosis", "clinical_notes"],
+		fields=[
+			"name",
+			"patient_consultation",
+			"doctor",
+			"consultation_datetime",
+			"diagnosis",
+			"clinical_notes",
+		],
 		order_by="consultation_datetime desc",
 	)
 	for row in rows:
@@ -315,7 +322,17 @@ def get_consultation_lab_reports(consultation):
 	tests = frappe.get_all(
 		"Diagnostic Test",
 		filters={"doctor_consultation": consultation},
-		fields=["name", "item_name", "test_type", "status", "result", "result_attachment", "reported_on", "verified_by", "remarks"],
+		fields=[
+			"name",
+			"item_name",
+			"test_type",
+			"status",
+			"result",
+			"result_attachment",
+			"reported_on",
+			"verified_by",
+			"remarks",
+		],
 		order_by="creation",
 	)
 	for t in tests:
@@ -603,7 +620,14 @@ def get_my_dashboard_stats():
 	referred_to_me = frappe.get_all(
 		"Doctor Consultation",
 		filters={"referred_to": doctor},
-		fields=["name", "patient_consultation", "patient_name", "doctor", "consultation_datetime", "diagnosis"],
+		fields=[
+			"name",
+			"patient_consultation",
+			"patient_name",
+			"doctor",
+			"consultation_datetime",
+			"diagnosis",
+		],
 		order_by="consultation_datetime desc",
 	)
 

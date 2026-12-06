@@ -22,7 +22,9 @@ class DischargeSummary(Document):
 		)
 		if not visit or visit.registration_category != "IP" or visit.admission_status != "Discharged":
 			frappe.throw(
-				_("Discharge Summary can only be created for a Patient Visit that is an IP admission and has already been marked Discharged."),
+				_(
+					"Discharge Summary can only be created for a Patient Visit that is an IP admission and has already been marked Discharged."
+				),
 				title=_("Visit Not Discharged"),
 			)
 

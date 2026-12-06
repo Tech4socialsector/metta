@@ -137,9 +137,9 @@ class DateWisePurchaseOrderDetails {
 	}
 
 	make_filters() {
-		const filter_row = $(`<div class="flex" style="gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 15px;"></div>`).appendTo(
-			this.page.body
-		);
+		const filter_row = $(
+			`<div class="flex" style="gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 15px;"></div>`
+		).appendTo(this.page.body);
 
 		const field = (opts) => {
 			const wrap = $(`<div style="min-width: 180px;"></div>`).appendTo(filter_row);
@@ -162,7 +162,12 @@ class DateWisePurchaseOrderDetails {
 			fieldtype: "Date",
 			reqd: 1,
 		});
-		this.supplier_field = field({ fieldname: "supplier", label: __("Supplier"), fieldtype: "Link", options: "Supplier" });
+		this.supplier_field = field({
+			fieldname: "supplier",
+			label: __("Supplier"),
+			fieldtype: "Link",
+			options: "Supplier",
+		});
 		this.status_field = field({
 			fieldname: "status",
 			label: __("Status"),
@@ -189,13 +194,19 @@ class DateWisePurchaseOrderDetails {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
 		btn(__("Today"), () => this.set_range_today());
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range_today() {
@@ -207,12 +218,17 @@ class DateWisePurchaseOrderDetails {
 		// set_value() is async (goes through frappe.run_serially) - Generate
 		// must wait on this or it reads the fields' old (still empty) value
 		// and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.summary_area = $(`<div class="dwpod-summary"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
 		this.summary_area.html(__("Set a From Date and To Date, then click Generate."));
 	}
 
@@ -225,8 +241,7 @@ class DateWisePurchaseOrderDetails {
 		}
 
 		frappe.call({
-			method:
-				"metta.purchase_order.page.date_wise_purchase_order_details.date_wise_purchase_order_details.get_data",
+			method: "metta.purchase_order.page.date_wise_purchase_order_details.date_wise_purchase_order_details.get_data",
 			args: {
 				from_date,
 				to_date,
@@ -258,7 +273,9 @@ class DateWisePurchaseOrderDetails {
 		].map((c) => __(c));
 
 		const data = rows.map((row) => {
-			const pct_received = row.qty_ordered ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
+			const pct_received = row.qty_ordered
+				? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+				: 0;
 			return [
 				format_ddmmyy(row.order_date),
 				row.purchase_order || "",
@@ -297,8 +314,10 @@ class DateWisePurchaseOrderDetails {
 			`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`,
 		];
-		if (this.supplier_field.get_value()) filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
-		if (this.status_field.get_value()) filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
+		if (this.supplier_field.get_value())
+			filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
+		if (this.status_field.get_value())
+			filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
 
 		return {
 			title: __("Date wise Purchase Order Details"),
@@ -321,7 +340,9 @@ class DateWisePurchaseOrderDetails {
 		);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -345,13 +366,17 @@ class DateWisePurchaseOrderDetails {
 		const body = rows
 			.map((row) => {
 				const indicator = STATUS_INDICATOR[row.status] || "gray";
-				const pct_received = row.qty_ordered ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
+				const pct_received = row.qty_ordered
+					? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+					: 0;
 				return `
 				<tr>
 					<td>${format_ddmmyy(row.order_date)}</td>
 					<td><a href="/app/purchase-order/${row.purchase_order}">${row.purchase_order}</a></td>
 					<td>${frappe.utils.escape_html(row.supplier || "")}</td>
-					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(row.status || "")}</span></span></td>
+					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(
+					row.status || ""
+				)}</span></span></td>
 					<td>${frappe.utils.escape_html(row.item || "")}</td>
 					<td>${frappe.utils.escape_html(row.item_name || "")}</td>
 					<td class="text-right">${flt(row.qty_ordered)}</td>

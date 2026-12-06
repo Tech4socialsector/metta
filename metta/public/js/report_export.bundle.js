@@ -13,7 +13,9 @@ frappe.provide("metta.report_export");
 // export. Every other report still passes plain columns/rows for its one
 // table - has_rows/build_args handle both shapes the same way.
 const has_rows = (data) =>
-	data.sections ? data.sections.some((s) => s.rows && s.rows.length) : !!(data.rows && data.rows.length);
+	data.sections
+		? data.sections.some((s) => s.rows && s.rows.length)
+		: !!(data.rows && data.rows.length);
 
 const build_args = (data) =>
 	data.sections
@@ -81,6 +83,10 @@ metta.report_export.add_buttons = function (page, get_export_data) {
 		dialog.show();
 	};
 
-	page.add_inner_button(__("Excel"), () => download("metta.utils.report_export.export_excel"), __("Export"));
+	page.add_inner_button(
+		__("Excel"),
+		() => download("metta.utils.report_export.export_excel"),
+		__("Export")
+	);
 	page.add_inner_button(__("PDF"), () => prompt_pdf_options(), __("Export"));
 };

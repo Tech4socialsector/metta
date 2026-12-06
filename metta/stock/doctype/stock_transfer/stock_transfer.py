@@ -133,7 +133,9 @@ class StockTransfer(Document):
 		if self.docstatus != 1:
 			frappe.throw(_("Only a submitted Stock Transfer can send a shortfall notice."))
 		if not self.against_indent:
-			frappe.throw(_("This Stock Transfer isn't against a Stock Indent - there's nothing to compare against."))
+			frappe.throw(
+				_("This Stock Transfer isn't against a Stock Indent - there's nothing to compare against.")
+			)
 		if self.shortfall_notice_sent:
 			frappe.throw(_("A shortfall notice has already been sent for this Stock Transfer."))
 
@@ -141,15 +143,17 @@ class StockTransfer(Document):
 		rows = self.get_shortfall_rows(indent)
 		if not rows:
 			frappe.throw(
-				_("Everything requested on Indent {0} has been fully transferred - there's nothing pending to notify about.").format(
-					indent.name
-				)
+				_(
+					"Everything requested on Indent {0} has been fully transferred - there's nothing pending to notify about."
+				).format(indent.name)
 			)
 
 		recipient = frappe.db.get_value("User", indent.requested_by, "email")
 		if not recipient:
 			frappe.throw(
-				_("Could not notify anyone - Indent {0}'s Requested By user has no email set.").format(indent.name)
+				_("Could not notify anyone - Indent {0}'s Requested By user has no email set.").format(
+					indent.name
+				)
 			)
 
 		html = frappe.render_template(
@@ -285,7 +289,9 @@ def get_pending_items_for_transfer(stock_indent, from_warehouse=None):
 		rows.append(
 			{
 				"item": indent_row.item,
-				"item_name": indent_row.item_name or frappe.db.get_value("Item", indent_row.item, "item_name") or "",
+				"item_name": indent_row.item_name
+				or frappe.db.get_value("Item", indent_row.item, "item_name")
+				or "",
 				"batch": batch.name if batch else "",
 				"expiry_date": batch.expiry_date if batch else None,
 				"qty_requested": indent_row.qty_requested,

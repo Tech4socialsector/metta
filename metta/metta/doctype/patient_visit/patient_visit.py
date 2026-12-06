@@ -49,7 +49,10 @@ class PatientVisit(Document):
 		adjustment_type = None
 		if self.billing_category:
 			category = frappe.db.get_value(
-				"Category Price Adjustment", self.billing_category, ["adjustment_type", "charity_status"], as_dict=True
+				"Category Price Adjustment",
+				self.billing_category,
+				["adjustment_type", "charity_status"],
+				as_dict=True,
 			)
 			if category and category.charity_status == "Active":
 				adjustment_type = category.adjustment_type
@@ -127,7 +130,7 @@ class PatientVisit(Document):
 			if self.registration_category == "IP" and not self.converted_from_registration:
 				frappe.throw(
 					_(
-						"A new registration must start as OP, even for an emergency. Use \"Admit Patient\" on that "
+						'A new registration must start as OP, even for an emergency. Use "Admit Patient" on that '
 						"OP visit to create the IP admission."
 					),
 					title=_("Invalid Registration Category"),
@@ -140,7 +143,7 @@ class PatientVisit(Document):
 		existing_category = frappe.db.get_value("Patient Visit", self.name, "registration_category")
 		if existing_category and existing_category != self.registration_category:
 			frappe.throw(
-				_("Registration Category cannot be changed after saving. Use \"Admit Patient\" instead."),
+				_('Registration Category cannot be changed after saving. Use "Admit Patient" instead.'),
 				title=_("Invalid Registration Category"),
 			)
 
@@ -223,7 +226,9 @@ class PatientVisit(Document):
 		# The very first time a location is assigned (right after "Admit
 		# Patient" created this record with nothing set yet) isn't a transfer -
 		# there's nowhere to say the patient came "from".
-		if not any([previous.accommodation_type, previous.ward, previous.bed_no, previous.room, previous.room_bed_no]):
+		if not any(
+			[previous.accommodation_type, previous.ward, previous.bed_no, previous.room, previous.room_bed_no]
+		):
 			return
 
 		frappe.get_doc(
@@ -370,6 +375,7 @@ class PatientVisit(Document):
 				title=_("Bed Already Occupied"),
 			)
 
+
 def add_advance_tracking_entry(patient_visit, type_label, signed_amount):
 	# Shared by Patient Advance (a deposit, positive) and Billing (a bill using
 	# some of it, negative) - one place building this running passbook, so the
@@ -383,7 +389,9 @@ def add_advance_tracking_entry(patient_visit, type_label, signed_amount):
 	# onward. Recomputing from source instead means the balance shown here is
 	# always correct regardless of when tracking started for this visit.
 	total_collected = flt(
-		frappe.db.sql("select sum(amount) from `tabPatient Advance` where patient_visit=%s", patient_visit)[0][0]
+		frappe.db.sql("select sum(amount) from `tabPatient Advance` where patient_visit=%s", patient_visit)[
+			0
+		][0]
 	)
 	total_used = flt(
 		frappe.db.sql(
@@ -445,12 +453,15 @@ def get_category_adjustment(billing_category):
 	frappe.has_permission("Patient Visit", "read", throw=True)
 	if not billing_category:
 		return {}
-	return frappe.db.get_value(
-		"Category Price Adjustment",
-		billing_category,
-		["adjustment_type", "charity_status", "charity_percent"],
-		as_dict=True,
-	) or {}
+	return (
+		frappe.db.get_value(
+			"Category Price Adjustment",
+			billing_category,
+			["adjustment_type", "charity_status", "charity_percent"],
+			as_dict=True,
+		)
+		or {}
+	)
 
 
 # Returns just the receipt fragment so the client can show it in a dialog instead of navigating to Frappe's print view.
@@ -735,9 +746,20 @@ def get_bed_transfer_history(patient_visit):
 		"Bed Transfer",
 		filters={"patient_visit": patient_visit},
 		fields=[
-			"name", "transferred_on", "transferred_by", "reason",
-			"from_accommodation_type", "from_ward", "from_bed_no", "from_room", "from_room_bed_no",
-			"to_accommodation_type", "to_ward", "to_bed_no", "to_room", "to_room_bed_no",
+			"name",
+			"transferred_on",
+			"transferred_by",
+			"reason",
+			"from_accommodation_type",
+			"from_ward",
+			"from_bed_no",
+			"from_room",
+			"from_room_bed_no",
+			"to_accommodation_type",
+			"to_ward",
+			"to_bed_no",
+			"to_room",
+			"to_room_bed_no",
 		],
 		order_by="transferred_on desc",
 	)

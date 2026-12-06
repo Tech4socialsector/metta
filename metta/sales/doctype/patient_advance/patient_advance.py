@@ -19,7 +19,9 @@ class PatientAdvance(Document):
 		if flt(self.amount) <= 0:
 			frappe.throw(_("Amount must be greater than zero."))
 
-		registration_category = frappe.db.get_value("Patient Visit", self.patient_visit, "registration_category")
+		registration_category = frappe.db.get_value(
+			"Patient Visit", self.patient_visit, "registration_category"
+		)
 		if registration_category != "IP":
 			frappe.throw(
 				_("An advance can only be collected against an IP admission."), title=_("Not an IP Visit")
@@ -83,7 +85,9 @@ def get_advance_balance(patient_visit, exclude_billing=None):
 	frappe.has_permission("Patient Advance", "read", throw=True)
 
 	total_collected = flt(
-		frappe.db.sql("select sum(amount) from `tabPatient Advance` where patient_visit=%s", patient_visit)[0][0]
+		frappe.db.sql("select sum(amount) from `tabPatient Advance` where patient_visit=%s", patient_visit)[
+			0
+		][0]
 	)
 	# Only submitted bills reduce the advance - a draft is still being worked
 	# on (and may never be submitted), so it must not show the patient's
