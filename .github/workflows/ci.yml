@@ -3,11 +3,12 @@ name: CI
 on:
   push:
     branches:
-      - HEAD
+      - develop
+      - main
   pull_request:
 
 concurrency:
-  group: HEAD-metta-${{ github.event.number }}
+  group: metta-ci-${{ github.event.number }}
   cancel-in-progress: true
 
 jobs:
