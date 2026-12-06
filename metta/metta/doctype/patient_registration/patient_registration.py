@@ -76,7 +76,7 @@ class PatientRegistration(Document):
 
 
 @frappe.whitelist()
-def find_possible_duplicates(phone, exclude=None):
+def find_possible_duplicates(phone: str | None, exclude: str | None = None):
 	# phone isn't unique (uid is) - this only warns Front Desk so they can
 	# decide whether it's genuinely the same returning patient before a
 	# second record splits their history across two UIDs; it never blocks
@@ -91,7 +91,7 @@ def find_possible_duplicates(phone, exclude=None):
 
 
 @frappe.whitelist()
-def get_category_adjustment(billing_category):
+def get_category_adjustment(billing_category: str | None):
 	# A dedicated copy rather than reusing Billing's version of this same
 	# lookup - that one gates on Billing read permission, which Front Desk
 	# (who registers the patient here, not the bill) was never granted.
@@ -134,7 +134,7 @@ def find_chw_field_matches(phone):
 
 
 @frappe.whitelist()
-def link_chw_field_record(patient_registration, family_member):
+def link_chw_field_record(patient_registration: str, family_member: str):
 	# Called only after the new Patient Registration is actually saved (never
 	# against an unsaved doc's temporary name) - Front Desk confirmed the
 	# match themselves in a picker dialog before this runs, so this is purely
@@ -155,13 +155,13 @@ def link_chw_field_record(patient_registration, family_member):
 
 
 @frappe.whitelist()
-def get_location_by_pincode(pincode):
+def get_location_by_pincode(pincode: str | int | None):
 	# India Post's own official lookup - one pincode commonly covers several
 	# villages/post offices (confirmed true for this hospital's own 248179),
 	# so State/District are safe to fill in directly but the village list is
 	# handed back for the client to let the user pick the right one.
 	frappe.has_permission("Patient Registration", "read", throw=True)
-	pincode = (pincode or "").strip()
+	pincode = str(pincode or "").strip()
 	if not pincode.isdigit() or len(pincode) != 6:
 		frappe.throw(frappe._("Enter a valid 6-digit Pin Code."))
 

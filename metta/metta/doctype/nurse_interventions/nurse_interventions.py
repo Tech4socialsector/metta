@@ -117,7 +117,7 @@ class NurseInterventions(Document):
 
 
 @frappe.whitelist()
-def get_previous_vitals(name):
+def get_previous_vitals(name: str):
 	"""This patient's last completed vitals before this record, for the
 	"Last:" hint beside each field on the Vue vitals form. get_list, so a
 	Doctor still only sees their own patients' readings."""

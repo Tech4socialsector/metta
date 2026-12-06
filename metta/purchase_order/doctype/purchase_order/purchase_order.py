@@ -131,7 +131,7 @@ def refresh_receiving_status(purchase_order_name):
 
 
 @frappe.whitelist()
-def get_available_qty(item):
+def get_available_qty(item: str | None):
 	# Central Store is the central stock point everything is ordered into -
 	# checked here specifically by warehouse_type (not a hardcoded warehouse
 	# name, and not summed across every warehouse) so the number reflects
@@ -150,7 +150,7 @@ def get_available_qty(item):
 
 
 @frappe.whitelist()
-def get_item_defaults_for_order(item):
+def get_item_defaults_for_order(item: str | None):
 	frappe.has_permission("Purchase Order", "read", throw=True)
 	if not item:
 		return {}
@@ -200,7 +200,7 @@ def get_last_pack(item):
 
 
 @frappe.whitelist()
-def search_items_for_order(search_term=""):
+def search_items_for_order(search_term: str = ""):
 	# Same search-and-add pattern as Stock Indent's item widget, but Avail Qty
 	# here is Central Store's balance specifically - the point is to catch,
 	# right at the moment of ordering, whether Central Store already has

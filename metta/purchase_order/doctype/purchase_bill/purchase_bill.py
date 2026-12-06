@@ -342,7 +342,7 @@ def get_existing_bill_for_purchase_receipt(purchase_receipt):
 
 
 @frappe.whitelist()
-def get_items_from_receipt(purchase_receipt):
+def get_items_from_receipt(purchase_receipt: str):
 	# Qty to bill comes from what was actually received (Purchase Receipt).
 	# Rate is deliberately left blank for manual entry here - Purchase Order
 	# no longer carries a real rate (no pricing happens at that stage), and

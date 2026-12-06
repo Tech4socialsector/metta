@@ -13,7 +13,7 @@ from frappe.utils import get_datetime, getdate, now_datetime, nowdate, time_diff
 
 
 @frappe.whitelist()
-def get_billing_queue(date=None):
+def get_billing_queue(date: str | None = None):
 	"""Consultations on `date` (default today) whose medicines or tests are not paid yet, oldest first."""
 	if not frappe.has_permission("Billing", "read"):
 		frappe.throw(_("Not permitted to read Billing"), frappe.PermissionError)

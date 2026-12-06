@@ -161,7 +161,7 @@ def get_pending_items(purchase_order):
 
 
 @frappe.whitelist()
-def get_qty_ordered(purchase_order, item):
+def get_qty_ordered(purchase_order: str | None, item: str | None):
 	# Qty Ordered is only meaningful in relation to a specific Purchase Order
 	# Item row, so it can't be a plain fetch_from - needed when someone picks
 	# an Item by hand instead of using Get Items From Purchase Order.

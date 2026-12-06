@@ -652,7 +652,7 @@ def get_user_bill_detail(owner, from_date, to_date):
 
 
 @frappe.whitelist()
-def get_user_charity_detail(owner, category, from_date, to_date):
+def get_user_charity_detail(owner: str, category: str | None, from_date: str, to_date: str):
 	# Drill-down for one cell of User Wise Charity Details - same two sources
 	# and filters get_user_wise_charity() itself sums, narrowed to one
 	# user+category cell.

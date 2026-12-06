@@ -15,7 +15,13 @@ STATUS_SAFE = "Safe"
 
 @frappe.whitelist()
 def get_data(
-	as_on_date=None, warehouse=None, item=None, item_type=None, batch_no=None, status=None, supplier=None
+	as_on_date: str | None = None,
+	warehouse: str | None = None,
+	item: str | None = None,
+	item_type: str | None = None,
+	batch_no: str | None = None,
+	status: str | None = None,
+	supplier: str | None = None,
 ):
 	"""Return on-hand stock by item, warehouse, and batch as at the requested date."""
 	frappe.has_permission("Batch", "read", throw=True)

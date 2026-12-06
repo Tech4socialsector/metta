@@ -269,7 +269,7 @@ def get_return_transfer_details(stock_transfer):
 
 
 @frappe.whitelist()
-def get_pending_items_for_transfer(stock_indent, from_warehouse=None):
+def get_pending_items_for_transfer(stock_indent: str, from_warehouse: str | None = None):
 	# Only what's still outstanding is worth pulling in - if part of the
 	# indent was already fulfilled by an earlier Stock Transfer, that portion
 	# must not be offered again here.

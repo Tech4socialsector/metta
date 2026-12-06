@@ -161,7 +161,7 @@ def get_available_batches(item, warehouse):
 
 
 @frappe.whitelist()
-def allocate_batches_for_qty(item, warehouse, qty_needed):
+def allocate_batches_for_qty(item: str, warehouse: str, qty_needed: float):
 	# Walks available batches oldest-expiry-first, taking as much as each one
 	# has until qty_needed is covered - this is what lets billing staff just
 	# type an item and a quantity without ever having to know or pick a batch

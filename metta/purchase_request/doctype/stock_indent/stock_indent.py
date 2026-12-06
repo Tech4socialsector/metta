@@ -137,7 +137,7 @@ def get_indent_row_details(item, warehouse=None):
 
 
 @frappe.whitelist()
-def search_items_for_indent(warehouse=None, search_term=""):
+def search_items_for_indent(warehouse: str | None = None, search_term: str = ""):
 	# Services aren't stocked or indentable - only physical items can be
 	# requested from a warehouse.
 	frappe.has_permission("Stock Indent", "read", throw=True)

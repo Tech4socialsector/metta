@@ -163,7 +163,9 @@ def get_visit_defaults(appointment):
 
 
 @frappe.whitelist()
-def get_available_doctors(appointment_date, appointment_time, exclude_appointment=None):
+def get_available_doctors(
+	appointment_date: str | None, appointment_time: str | None, exclude_appointment: str | None = None
+):
 	# Anyone who can create an Appointment can see who's available to book -
 	# this is exactly the picker they're choosing from, nothing more sensitive
 	# (no leave reasons, no other patients' details are returned).

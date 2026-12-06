@@ -446,7 +446,7 @@ def has_permission(doc, ptype, user):
 
 
 @frappe.whitelist()
-def get_category_adjustment(billing_category):
+def get_category_adjustment(billing_category: str | None):
 	# A dedicated copy rather than reusing Billing's version of this same
 	# lookup - that one gates on Billing read permission, which Front
 	# Desk (who bills the consultation fee here, not medicines) was never granted.
@@ -736,7 +736,7 @@ def _describe_location(row, prefix):
 
 
 @frappe.whitelist()
-def get_bed_transfer_history(patient_visit):
+def get_bed_transfer_history(patient_visit: str | None):
 	# The whole point of logging these is so a move is actually visible
 	# afterward, not just recorded somewhere nobody looks.
 	frappe.has_permission("Patient Visit", "read", throw=True)

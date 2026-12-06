@@ -59,7 +59,14 @@ def _resolve_sections(columns, rows, sections):
 
 
 @frappe.whitelist()
-def export_excel(title, columns=None, rows=None, filename=None, subtitle=None, sections=None):
+def export_excel(
+	title: str,
+	columns: str | list | None = None,
+	rows: str | list | None = None,
+	filename: str | None = None,
+	subtitle: str | None = None,
+	sections: str | list | None = None,
+):
 	sections = _resolve_sections(columns, rows, sections)
 
 	frappe.response["filename"] = f"{_safe_filename(filename or title)}.xlsx"
@@ -73,14 +80,14 @@ PDF_ORIENTATIONS = {"Landscape", "Portrait"}
 
 @frappe.whitelist()
 def export_pdf(
-	title,
-	columns=None,
-	rows=None,
-	filename=None,
-	subtitle=None,
-	page_size="A4",
-	orientation="Portrait",
-	sections=None,
+	title: str,
+	columns: str | list | None = None,
+	rows: str | list | None = None,
+	filename: str | None = None,
+	subtitle: str | None = None,
+	page_size: str = "A4",
+	orientation: str = "Portrait",
+	sections: str | list | None = None,
 ):
 	sections = _resolve_sections(columns, rows, sections)
 

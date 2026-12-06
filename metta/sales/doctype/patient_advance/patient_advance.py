@@ -81,7 +81,7 @@ def check_advance_still_covers_bills(patient_visit, removed, action):
 
 
 @frappe.whitelist()
-def get_advance_balance(patient_visit, exclude_billing=None):
+def get_advance_balance(patient_visit: str | None, exclude_billing: str | None = None):
 	frappe.has_permission("Patient Advance", "read", throw=True)
 
 	total_collected = flt(

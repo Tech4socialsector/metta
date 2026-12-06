@@ -72,7 +72,7 @@ def _batch_stock(warehouse=None, item=None):
 
 
 @frappe.whitelist()
-def get_pharmacy_home(warehouse=None):
+def get_pharmacy_home(warehouse: str | None = None):
 	"""Counts and rows for the four Pharmacy home cards."""
 	_check("Stock Ledger Entry", "Batch", "Item")
 	warehouse = warehouse or _default_store()
@@ -191,7 +191,7 @@ def search_items(txt="", warehouse=None, limit=8):
 
 
 @frappe.whitelist()
-def get_item_stock(item, warehouse=None):
+def get_item_stock(item: str, warehouse: str | None = None):
 	"""Everything the Stock lookup shows for one item."""
 	_check("Item", "Stock Ledger Entry", "Batch")
 	doc = frappe.get_doc("Item", item)

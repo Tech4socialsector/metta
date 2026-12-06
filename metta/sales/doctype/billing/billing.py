@@ -360,7 +360,7 @@ def get_category_adjustment(billing_category):
 
 
 @frappe.whitelist()
-def get_registration_charity_amount(patient):
+def get_registration_charity_amount(patient: str | None):
 	# A charity amount can be hand-typed for a General patient who plainly
 	# can't afford full price at either of two earlier points - once, at
 	# Patient Registration, or again at this particular Patient Visit -
@@ -400,7 +400,7 @@ IP_ADMISSION_CHARGE_ITEM = "IP-ADMISSION-CHARGE"
 
 
 @frappe.whitelist()
-def get_admission_charge_row(patient):
+def get_admission_charge_row(patient: str | None):
 	# Mirrors the legacy system: converting OP to IP brings a flat admission
 	# charge onto the bill automatically the moment the IP visit is entered
 	# here - not something Billing Staff has to remember to add by hand.
@@ -548,7 +548,7 @@ def _billing_row(item_code, item_name, qty):
 
 
 @frappe.whitelist()
-def search_items_for_billing(search_term="", table="pharmacy_items"):
+def search_items_for_billing(search_term: str = "", table: str = "pharmacy_items"):
 	# Powers the quick-add widget above each Items table - Pharmacy Items
 	# only ever searches Medicine/Consumable, Service Items only ever
 	# searches Service, same split the two tables themselves enforce.
@@ -678,7 +678,7 @@ def get_unbilled_consultations_for_patient(patient):
 
 
 @frappe.whitelist()
-def get_billing_items_for_consultation(consultation):
+def get_billing_items_for_consultation(consultation: str):
 	# Billing raises ONE consolidated bill covering everything prescribed for
 	# this consultation - medicines Pharmacy will hand over, and tests Lab/
 	# X-ray will carry out - rather than each department billing separately.

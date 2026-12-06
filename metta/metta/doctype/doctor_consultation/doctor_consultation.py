@@ -233,7 +233,7 @@ def get_own_doctor():
 
 
 @frappe.whitelist()
-def get_patient_history(patient_consultation, exclude=None):
+def get_patient_history(patient_consultation: str, exclude: str | None = None):
 	# Continuity of care needs the patient's FULL history, not just this
 	# doctor's own past notes for them - a deliberate exception to the
 	# "own patients only" restriction that governs the list view, which is
@@ -315,7 +315,7 @@ def lab_result_summary(test):
 
 
 @frappe.whitelist()
-def get_consultation_lab_reports(consultation):
+def get_consultation_lab_reports(consultation: str):
 	"""This consultation's tests for the doctor: status always, values only
 	once Reported - an unverified result must not reach the doctor."""
 	frappe.has_permission("Doctor Consultation", "read", doc=consultation, throw=True)

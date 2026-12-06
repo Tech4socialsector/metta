@@ -301,7 +301,7 @@ def looks_wrong(r):
 
 
 @frappe.whitelist()
-def reject_sample(test, reason, note=None):
+def reject_sample(test: str, reason: str, note: str | None = None):
 	"""Send a collected sample back: the tube (Lab Sample) is marked Rejected
 	and every test drawn in it returns to Ordered - still paid - so it shows
 	again under Collect sample with the reason. Results not entered yet only;
@@ -373,7 +373,7 @@ def results_changed(before, doc):
 
 
 @frappe.whitelist()
-def get_collection_queue(patient_visit=None):
+def get_collection_queue(patient_visit: str | None = None):
 	"""Paid tests still waiting for their sample, one group per patient, with
 	the tube to use - the Lab's "Collect samples" list (Desk and Vue)."""
 	frappe.has_permission("Diagnostic Test", "write", throw=True)
@@ -446,7 +446,7 @@ def get_collection_queue(patient_visit=None):
 
 
 @frappe.whitelist()
-def collect_samples(tests):
+def collect_samples(tests: str | list):
 	"""Take the samples for these tests in one go: one Lab Sample (one tube,
 	one ID) per patient and sample type, and each test moves to Sample
 	Collected through its own save, so every rule in validate() still runs.

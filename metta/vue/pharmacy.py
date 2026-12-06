@@ -70,7 +70,7 @@ def search_bills(query=None, limit=20):
 
 
 @frappe.whitelist()
-def get_bill(name):
+def get_bill(name: str):
 	"""One submitted bill's header plus its pharmacy rows, with batch expiry."""
 	_check_read()
 	rows = frappe.get_list(
