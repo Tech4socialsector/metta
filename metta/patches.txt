@@ -10,3 +10,4 @@ metta.patches.management_read_custom_perms
 metta.patches.single_hmis_workspace
 metta.patches.reset_desktop_layouts
 metta.patches.hide_framework_icon
+metta.patches.seed_hospital_print_settings

@@ -18,6 +18,7 @@ declare module 'vue' {
     BillingQueue: typeof import('./src/components/BillingQueue.vue')['default']
     BillItemsTable: typeof import('./src/components/billing/BillItemsTable.vue')['default']
     ChildTableEditor: typeof import('./src/components/ChildTableEditor.vue')['default']
+    ChwHistory: typeof import('./src/components/ChwHistory.vue')['default']
     ColumnPicker: typeof import('./src/components/ColumnPicker.vue')['default']
     DataList: typeof import('./src/components/DataList.vue')['default']
     DeleteRecord: typeof import('./src/components/DeleteRecord.vue')['default']

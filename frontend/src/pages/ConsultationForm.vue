@@ -24,6 +24,13 @@
 				>
 					Print Prescription
 				</button>
+				<router-link
+					v-if="visitInfo.uhin_id"
+					:to="{ name: 'PatientView', params: { uhin: visitInfo.uhin_id } }"
+					target="_blank"
+					class="flex h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold hover:bg-gray-50"
+					>Patient History</router-link
+				>
 				<!-- Not on an admission: IP rounds are kept on paper for now (user, 2026-11-11). -->
 				<router-link
 					v-if="
@@ -818,4 +825,9 @@ async function printPrescription() {
 		saveError.value = errorText(err);
 	}
 }
+
+// "Patient History" button above links straight to the patient's own
+// Overview page (PatientView.vue) instead - that already has every
+// consultation plus vitals, labs and billing, so there's no separate
+// smaller view to keep in sync with it.
 </script>

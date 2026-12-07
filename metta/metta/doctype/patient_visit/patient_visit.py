@@ -169,19 +169,24 @@ class PatientVisit(Document):
 			self.discharge_date = None
 
 	def validate_discharge_authorised_by_doctor(self):
-		# Whether to discharge a patient is a clinical call, not something
-		# Front Desk should be deciding by editing a status field - only a
-		# Doctor (or an admin correcting a mistake) can flip it either way.
-		# A brand-new admission defaulting to "Admitted" isn't a discharge
+		# Whether to discharge a patient is a clinical call by default - who
+		# else may flip it is configurable in Hospital Workflow Settings
+		# (System Manager can always do it, same as everywhere else). A
+		# brand-new admission defaulting to "Admitted" isn't a discharge
 		# decision, so this only fires when an existing record's value
 		# actually changes.
 		if self.is_new() or not self.has_value_changed("admission_status"):
 			return
-		roles = frappe.get_roles(frappe.session.user)
-		if "System Manager" in roles or "Doctor" in roles:
+		roles = set(frappe.get_roles(frappe.session.user))
+		if "System Manager" in roles:
+			return
+		allowed_roles = {
+			row.role for row in frappe.get_cached_doc("Hospital Workflow Settings").admission_status_roles
+		}
+		if allowed_roles & roles:
 			return
 		frappe.throw(
-			_("Only a Doctor can change Admission Status."),
+			_("You don't have permission to change Admission Status. Ask a System Manager to add your role in Hospital Workflow Settings."),
 			title=_("Not Authorised"),
 		)
 

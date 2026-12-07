@@ -599,7 +599,7 @@ import PatientBar from "@/components/PatientBar.vue";
 import SectionJump from "@/components/SectionJump.vue";
 import RecordActivity from "@/components/RecordActivity.vue";
 import { api, getValue, errorText, VISIT } from "@/data/api";
-import { hasRole } from "@/data/session";
+import { hasRole, session } from "@/data/session";
 import { formatValue } from "@/data/meta";
 import {
 	OPTIONS,
@@ -650,7 +650,10 @@ let ready = false;
 const isIP = computed(() => doc.value?.registration_category === "IP");
 const canWrite = computed(() => !!perms.value.write);
 // refresh(): Admission Status is read-only unless Doctor / System Manager.
-const canChangeStatus = computed(() => hasRole("Doctor"));
+// Which roles may do this is configurable in Settings > Permissions
+// (Hospital Workflow Settings) - hasRole already treats System Manager as
+// always allowed, same as the backend check this field-level gate mirrors.
+const canChangeStatus = computed(() => hasRole(...session.admission_status_roles));
 const dirty = computed(() => !!doc.value && JSON.stringify(doc.value) !== snapshot.value);
 // Section chips: IP and OP visits show different sections.
 const sections = computed(() =>

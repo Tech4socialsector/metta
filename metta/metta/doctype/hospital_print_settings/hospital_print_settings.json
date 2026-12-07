@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-11-18 00:00:00",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "hospital_section",
+  "logo",
+  "hospital_name",
+  "tagline",
+  "column_break_identity",
+  "address",
+  "phone",
+  "email",
+  "footer_note",
+  "billing_section",
+  "show_gst_breakup",
+  "fields_section",
+  "hidden_print_fields"
+ ],
+ "fields": [
+  {
+   "fieldname": "hospital_section",
+   "fieldtype": "Section Break",
+   "label": "Hospital Identity"
+  },
+  {
+   "description": "Shown beside the hospital name on every printout's letterhead. Leave blank to keep the current default logo.",
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "description": "Written onto the hospital's Letter Head whenever this is saved, so every existing Print Format picks it up automatically - nothing else needs editing.",
+   "fieldname": "hospital_name",
+   "fieldtype": "Data",
+   "label": "Hospital Name"
+  },
+  {
+   "fieldname": "tagline",
+   "fieldtype": "Data",
+   "label": "Tagline"
+  },
+  {
+   "fieldname": "column_break_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "description": "Shown at the bottom of every printout that uses this letterhead. Leave blank for none.",
+   "fieldname": "footer_note",
+   "fieldtype": "Small Text",
+   "label": "Footer Note"
+  },
+  {
+   "fieldname": "billing_section",
+   "fieldtype": "Section Break",
+   "label": "Billing Print"
+  },
+  {
+   "default": "1",
+   "description": "GST/CGST/SGST isn't a stored field - it's summed from each bill item's own GST amount. This switch controls only that summed total on the Billing Receipt printout; per-line GST already shows regardless.",
+   "fieldname": "show_gst_breakup",
+   "fieldtype": "Check",
+   "label": "Show GST / CGST / SGST Breakup on Billing Receipt"
+  },
+  {
+   "fieldname": "fields_section",
+   "fieldtype": "Section Break",
+   "label": "Field Visibility"
+  },
+  {
+   "description": "Optional fields unchecked on the Settings screen's Field Visibility picker - hidden on that doctype's own Print Format wherever it's been wired to check this list. Required fields can never appear here.",
+   "fieldname": "hidden_print_fields",
+   "fieldtype": "Table",
+   "label": "Hidden Print Fields",
+   "options": "Print Field Override"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-18 00:00:00",
+ "modified_by": "Administrator",
+ "module": "metta",
+ "name": "Hospital Print Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

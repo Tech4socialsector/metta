@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 12:00:00",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "admission_section",
+  "admission_status_roles"
+ ],
+ "fields": [
+  {
+   "fieldname": "admission_section",
+   "fieldtype": "Section Break",
+   "label": "Admission Status"
+  },
+  {
+   "description": "Only these roles can change a Patient Visit's Admission Status (Admitted ↔ Discharged). System Manager can always do this regardless of this list.",
+   "fieldname": "admission_status_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Roles Allowed to Change Admission Status",
+   "options": "Has Role"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-01 12:00:00",
+ "modified_by": "Administrator",
+ "module": "metta",
+ "name": "Hospital Workflow Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

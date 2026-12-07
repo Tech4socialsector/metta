@@ -273,6 +273,12 @@
   {
    "read": 1,
    "role": "Management"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Doctor"
   }
  ],
  "row_format": "Dynamic",

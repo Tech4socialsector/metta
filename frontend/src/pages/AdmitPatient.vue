@@ -297,7 +297,7 @@ import BedGrid from "@/components/BedGrid.vue";
 import PatientBar from "@/components/PatientBar.vue";
 import SectionJump from "@/components/SectionJump.vue";
 import { api, errorText, VISIT } from "@/data/api";
-import { hasRole } from "@/data/session";
+import { hasRole, session } from "@/data/session";
 import { istTimeNowStr, todayStr } from "@/data/registrationRules";
 
 const props = defineProps({ name: { type: String, required: true } });
@@ -349,7 +349,9 @@ const adm = reactive({
 });
 
 // refresh(): Admission Status is read-only unless Doctor / System Manager.
-const canChangeStatus = computed(() => hasRole("Doctor"));
+// Which roles may do this is configurable in Settings > Permissions
+// (Hospital Workflow Settings), same gate as VisitEdit's own field.
+const canChangeStatus = computed(() => hasRole(...session.admission_status_roles));
 
 const wardBeds = ref([]);
 const roomBeds = ref([]);
