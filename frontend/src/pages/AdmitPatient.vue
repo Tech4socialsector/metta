@@ -113,13 +113,11 @@
 								label="Accommodation Type"
 								:options="['', 'Ward', 'Room']"
 							/>
-							<!-- refresh(): read-only unless Doctor / System Manager -->
 							<SelectField
 								id="admission_status"
 								v-model="adm.admission_status"
 								label="Admission Status"
 								:options="['Admitted', 'Discharged']"
-								:readonly="!canChangeStatus"
 							/>
 							<TextField
 								id="admission_date"
@@ -297,7 +295,6 @@ import BedGrid from "@/components/BedGrid.vue";
 import PatientBar from "@/components/PatientBar.vue";
 import SectionJump from "@/components/SectionJump.vue";
 import { api, errorText, VISIT } from "@/data/api";
-import { hasRole, session } from "@/data/session";
 import { istTimeNowStr, todayStr } from "@/data/registrationRules";
 
 const props = defineProps({ name: { type: String, required: true } });
@@ -348,10 +345,6 @@ const adm = reactive({
 	police_intimation_datetime: "",
 });
 
-// refresh(): Admission Status is read-only unless Doctor / System Manager.
-// Which roles may do this is configurable in Settings > Permissions
-// (Hospital Workflow Settings), same gate as VisitEdit's own field.
-const canChangeStatus = computed(() => hasRole(...session.admission_status_roles));
 
 const wardBeds = ref([]);
 const roomBeds = ref([]);

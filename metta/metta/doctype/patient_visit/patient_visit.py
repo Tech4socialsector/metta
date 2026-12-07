@@ -151,7 +151,6 @@ class PatientVisit(Document):
 		# Only IP admissions go through Admitted/Discharged at all.
 		if self.registration_category != "IP":
 			return
-		self.validate_discharge_authorised_by_doctor()
 		if self.admission_status == "Discharged":
 			# Whoever flips the status is doing it right now, at the moment
 			# the patient is actually leaving - not backdating it, so "today"
@@ -167,28 +166,6 @@ class PatientVisit(Document):
 			# Re-admitting after a correction shouldn't leave a stale discharge
 			# date lingering on an otherwise-active admission.
 			self.discharge_date = None
-
-	def validate_discharge_authorised_by_doctor(self):
-		# Whether to discharge a patient is a clinical call by default - who
-		# else may flip it is configurable in Hospital Workflow Settings
-		# (System Manager can always do it, same as everywhere else). A
-		# brand-new admission defaulting to "Admitted" isn't a discharge
-		# decision, so this only fires when an existing record's value
-		# actually changes.
-		if self.is_new() or not self.has_value_changed("admission_status"):
-			return
-		roles = set(frappe.get_roles(frappe.session.user))
-		if "System Manager" in roles:
-			return
-		allowed_roles = {
-			row.role for row in frappe.get_cached_doc("Hospital Workflow Settings").admission_status_roles
-		}
-		if allowed_roles & roles:
-			return
-		frappe.throw(
-			_("You don't have permission to change Admission Status. Ask a System Manager to add your role in Hospital Workflow Settings."),
-			title=_("Not Authorised"),
-		)
 
 	def validate_mlc_case(self):
 		# MLC No is the hospital's legal record of having logged this as a

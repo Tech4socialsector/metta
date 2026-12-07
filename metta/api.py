@@ -264,12 +264,6 @@ def get_session_context():
 		"user": user,
 		"full_name": frappe.utils.get_fullname(user),
 		"roles": frappe.get_roles(user),
-		# Which roles (besides System Manager, always allowed) may change a
-		# Patient Visit's Admission Status - configured in Settings, read here
-		# so VisitEdit's own field-level check doesn't hardcode "Doctor".
-		"admission_status_roles": [
-			row.role for row in frappe.get_cached_doc("Hospital Workflow Settings").admission_status_roles
-		],
 	}
 
 
@@ -352,35 +346,6 @@ def save_print_settings(settings):
 		})
 	doc.save()
 	return get_print_settings()
-
-
-# The Settings screen's "Admission Status Permissions" card - which roles
-# (besides System Manager, who can always do it) may flip a Patient Visit's
-# Admission Status between Admitted and Discharged. Replaces what used to be
-# a hardcoded Doctor-only check in Patient Visit's own validate().
-@frappe.whitelist()
-def get_workflow_settings():
-	doc = frappe.get_cached_doc("Hospital Workflow Settings")
-	return {
-		"admission_status_roles": [row.role for row in doc.admission_status_roles],
-		"all_roles": sorted(
-			r.name for r in frappe.get_all("Role", filters={"disabled": 0}, fields=["name"])
-			if r.name != "System Manager"
-		),
-	}
-
-
-@frappe.whitelist(methods=["POST"])
-def save_workflow_settings(admission_status_roles):
-	frappe.only_for("System Manager")
-	roles = frappe.parse_json(admission_status_roles) or []
-	doc = frappe.get_single("Hospital Workflow Settings")
-	doc.set("admission_status_roles", [])
-	for role in roles:
-		if frappe.db.exists("Role", role):
-			doc.append("admission_status_roles", {"role": role})
-	doc.save()
-	return get_workflow_settings()
 
 
 # Every doctype in the app with its own real Print Format - offered on the

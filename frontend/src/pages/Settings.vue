@@ -48,30 +48,7 @@
       </button>
     </div>
 
-    <div v-if="tab === 'workflow'" class="max-w-xl">
-      <section class="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4">
-        <div>
-          <h2 class="text-base font-bold">Admission Status Permissions</h2>
-          <p class="mt-1 text-sm text-gray-600">Which roles can change a Patient Visit's Admission Status (Admitted ↔ Discharged). System Manager can always do this; pick any other roles that should be able to as well.</p>
-        </div>
-        <p v-if="workflowLoading" class="text-sm text-gray-500">Loading…</p>
-        <div v-else class="divide-y divide-gray-100 rounded-md border border-gray-200">
-          <label v-for="r in allRoles" :key="r" class="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50">
-            <input
-              type="checkbox"
-              :checked="workflowDraft.admission_status_roles.includes(r)"
-              :disabled="!canSave"
-              class="h-4 w-4 rounded border-gray-300 text-brand-700 focus:ring-brand-600"
-              @change="toggleWorkflowRole(r, $event.target.checked)"
-            />
-            <span class="text-sm">{{ r }}</span>
-          </label>
-          <p v-if="!allRoles.length" class="px-3 py-2 text-xs text-gray-500">No roles found.</p>
-        </div>
-      </section>
-    </div>
-
-    <div v-else-if="tab === 'appearance'" class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div v-if="tab === 'appearance'" class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <section class="flex min-w-0 flex-col gap-5 rounded-xl border border-gray-200 bg-white px-5 py-4">
         <FormSection title="Logo & name" icon="image">
           <div class="flex flex-col gap-1">
@@ -603,7 +580,6 @@ const canSave = computed(() => hasRole("System Manager"));
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: 'palette' },
   { id: 'print', label: 'Print Format', icon: 'printer' },
-  { id: 'workflow', label: 'Permissions', icon: 'shield-check' },
 ]
 const tab = ref('appearance')
 
@@ -645,38 +621,7 @@ onMounted(async () => {
     error.value = true
     message.value = errorText(err) || 'Could not load the field list.'
   }
-  workflowLoading.value = true
-  try {
-    const loaded = await api('metta.api.get_workflow_settings')
-    allRoles.value = loaded.all_roles || []
-    savedWorkflow.admission_status_roles = [...(loaded.admission_status_roles || [])]
-    workflowDraft.admission_status_roles = [...(loaded.admission_status_roles || [])]
-  } catch (err) {
-    error.value = true
-    message.value = errorText(err) || 'Could not load permission settings.'
-  } finally {
-    workflowLoading.value = false
-  }
 })
-
-// Permissions tab - which roles (besides System Manager, always allowed)
-// may flip a Patient Visit's Admission Status. A real doctype (Hospital
-// Workflow Settings), same pattern as Print Format's own draft/saved pair.
-const workflowLoading = ref(false)
-const allRoles = ref([])
-const savedWorkflow = reactive({ admission_status_roles: [] })
-const workflowDraft = reactive({ admission_status_roles: [] })
-function toggleWorkflowRole(role, checked) {
-  workflowDraft.admission_status_roles = checked
-    ? [...workflowDraft.admission_status_roles, role]
-    : workflowDraft.admission_status_roles.filter((r) => r !== role)
-}
-function sameRoleSets(a, b) {
-  const sa = new Set(a || [])
-  const sb = new Set(b || [])
-  return sa.size === sb.size && [...sa].every((r) => sb.has(r))
-}
-const workflowChanged = computed(() => !sameRoleSets(workflowDraft.admission_status_roles, savedWorkflow.admission_status_roles))
 
 // Print Format has its own 3 views, same shape as the prototype: a hub
 // (identity summary + every doctype that has a real Print Format), a field
@@ -905,7 +850,7 @@ const printChanged = computed(
 )
 
 const changed = computed(
-  () => Object.keys(DEFAULT_THEME).some((k) => (draft[k] || '') !== (savedTheme.value[k] || '')) || printChanged.value || workflowChanged.value,
+  () => Object.keys(DEFAULT_THEME).some((k) => (draft[k] || '') !== (savedTheme.value[k] || '')) || printChanged.value,
 )
 
 // Selected family per colour, found from the colour now in use.
@@ -940,7 +885,6 @@ function undo() {
   Object.assign(draft, savedTheme.value)
   syncFamilies()
   Object.assign(printDraft, savedPrint.value)
-  workflowDraft.admission_status_roles = [...savedWorkflow.admission_status_roles]
 }
 function restoreDefault() {
 	Object.assign(draft, DEFAULT_THEME);
@@ -967,12 +911,6 @@ async function save() {
       const savedP = await api('metta.api.save_print_settings', { settings: { ...printDraft } })
       savedPrint.value = { ...DEFAULT_PRINT, ...savedP }
       Object.assign(printDraft, savedPrint.value)
-    }
-
-    if (workflowChanged.value) {
-      const savedW = await api('metta.api.save_workflow_settings', { admission_status_roles: workflowDraft.admission_status_roles })
-      savedWorkflow.admission_status_roles = [...(savedW.admission_status_roles || [])]
-      workflowDraft.admission_status_roles = [...savedWorkflow.admission_status_roles]
     }
 
     error.value = false

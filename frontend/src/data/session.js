@@ -11,7 +11,6 @@ export const session = reactive({
 	user: window.user && window.user !== "Guest" ? window.user : null,
 	full_name: null,
 	roles: [],
-	admission_status_roles: [],
 });
 
 export const userResource = createResource({
@@ -41,7 +40,6 @@ const contextResource = createResource({
 	onSuccess(data) {
 		session.full_name = data?.full_name || null;
 		session.roles = data?.roles || [];
-		session.admission_status_roles = data?.admission_status_roles || [];
 	},
 });
 
