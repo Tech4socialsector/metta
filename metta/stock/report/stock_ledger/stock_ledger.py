@@ -4,6 +4,7 @@
 import calendar
 
 import frappe
+from frappe import _
 
 MONTHS = [
 	"January",
@@ -30,25 +31,36 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": "Posting Date", "fieldname": "posting_datetime", "fieldtype": "Datetime", "width": 160},
-		{"label": "Item", "fieldname": "item", "fieldtype": "Link", "options": "Item", "width": 110},
-		{"label": "Item Name", "fieldname": "item_name", "fieldtype": "Data", "width": 160},
-		{"label": "Warehouse", "fieldname": "warehouse", "fieldtype": "Link", "options": "Warehouse", "width": 110},
-		{"label": "Batch", "fieldname": "batch_no", "fieldtype": "Link", "options": "Batch", "width": 130},
-		{"label": "Voucher Type", "fieldname": "voucher_type", "fieldtype": "Data", "width": 130},
+		{"label": _("Posting Date"), "fieldname": "posting_datetime", "fieldtype": "Datetime", "width": 160},
+		{"label": _("Item"), "fieldname": "item", "fieldtype": "Link", "options": "Item", "width": 110},
+		{"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 160},
 		{
-			"label": "Voucher No",
+			"label": _("Warehouse"),
+			"fieldname": "warehouse",
+			"fieldtype": "Link",
+			"options": "Warehouse",
+			"width": 110,
+		},
+		{"label": _("Batch"), "fieldname": "batch_no", "fieldtype": "Link", "options": "Batch", "width": 130},
+		{"label": _("Voucher Type"), "fieldname": "voucher_type", "fieldtype": "Data", "width": 130},
+		{
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 140,
 		},
-		{"label": "In / Out", "fieldname": "qty_change", "fieldtype": "Float", "width": 100},
+		{"label": _("In / Out"), "fieldname": "qty_change", "fieldtype": "Float", "width": 100},
 		# Two balances, because "Balance Qty" alone was read as the batch's
 		# own stock: the batch's running total, and the whole warehouse's
 		# (all batches of the item) - the stored qty_after_transaction.
-		{"label": "Batch Balance", "fieldname": "batch_balance", "fieldtype": "Float", "width": 110},
-		{"label": "Warehouse Balance", "fieldname": "qty_after_transaction", "fieldtype": "Float", "width": 130},
+		{"label": _("Batch Balance"), "fieldname": "batch_balance", "fieldtype": "Float", "width": 110},
+		{
+			"label": _("Warehouse Balance"),
+			"fieldname": "qty_after_transaction",
+			"fieldtype": "Float",
+			"width": 130,
+		},
 	]
 
 

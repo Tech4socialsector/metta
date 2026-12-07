@@ -10,7 +10,9 @@ frappe.ui.form.on("Appointment", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Appointment Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Appointment Print")
+			);
 		}
 
 		refresh_available_doctors(frm);
@@ -71,7 +73,10 @@ function refresh_available_doctors(frm) {
 			frm.set_query("doctor", () => ({ filters: { name: ["in", names] } }));
 			if (!names.length) {
 				frappe.show_alert(
-					{ message: __("No doctor is available at this date and time."), indicator: "orange" },
+					{
+						message: __("No doctor is available at this date and time."),
+						indicator: "orange",
+					},
 					5
 				);
 			}

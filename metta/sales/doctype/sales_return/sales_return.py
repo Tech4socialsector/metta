@@ -25,7 +25,9 @@ class SalesReturn(Document):
 		# otherwise submit a fabricated return and add unverified qty to stock.
 		if not (self.against_sales_bill or self.against_material_issue):
 			frappe.throw(
-				_("Please link either Against Billing or Against Material Issue - a return needs a source document."),
+				_(
+					"Please link either Against Billing or Against Material Issue - a return needs a source document."
+				),
 				title=_("Source Document Required"),
 			)
 
@@ -47,7 +49,7 @@ class SalesReturn(Document):
 		previous = frappe.db.get_value("Sales Return", self.name, "is_received")
 		if previous and not self.is_received:
 			frappe.throw(
-				_("\"Item Physically Received\" cannot be unchecked once it has been marked received."),
+				_('"Item Physically Received" cannot be unchecked once it has been marked received.'),
 				title=_("Not Allowed"),
 			)
 

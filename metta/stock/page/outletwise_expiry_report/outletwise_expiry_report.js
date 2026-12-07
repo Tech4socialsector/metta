@@ -164,7 +164,12 @@ class OutletwiseExpiryReport {
 			fieldtype: "Link",
 			options: "Warehouse",
 		});
-		this.item_field = field({ fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.item_field = field({
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 		this.item_type_field = field({
 			fieldname: "item_type",
 			label: __("Item Type"),
@@ -188,7 +193,9 @@ class OutletwiseExpiryReport {
 
 	make_results_area() {
 		this.cards_area = $(`<div class="oer-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
 	}
 
 	generate() {
@@ -235,7 +242,9 @@ class OutletwiseExpiryReport {
 		`);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No batches found for this filter.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No batches found for this filter.")}</p>`
+			);
 			return;
 		}
 
@@ -317,8 +326,10 @@ class OutletwiseExpiryReport {
 		]);
 
 		const filter_bits = [];
-		if (this.warehouse_field.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
-		if (this.item_type_field.get_value()) filter_bits.push(`${__("Item Type")}: ${this.item_type_field.get_value()}`);
+		if (this.warehouse_field.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
+		if (this.item_type_field.get_value())
+			filter_bits.push(`${__("Item Type")}: ${this.item_type_field.get_value()}`);
 		if (this.status_field.get_value() && this.status_field.get_value() !== "All") {
 			filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
 		}

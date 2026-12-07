@@ -8,7 +8,9 @@ frappe.pages["doctor-dashboard"].on_page_load = function (wrapper) {
 		single_column: true,
 	});
 
-	page.body.append(`<div class="doctor-profile-bar" style="margin-bottom:14px;"></div><div class="doctor-dashboard-wrapper"></div>`);
+	page.body.append(
+		`<div class="doctor-profile-bar" style="margin-bottom:14px;"></div><div class="doctor-dashboard-wrapper"></div>`
+	);
 	load_stats(page);
 	load_profile(page);
 
@@ -30,8 +32,12 @@ frappe.pages["doctor-dashboard"].on_page_load = function (wrapper) {
 	// shortcut cards - this dashboard page is now the one place the "Doctor"
 	// nav item goes to, so those still need a way in.
 	page.add_menu_item(__("Patient Visit"), () => frappe.set_route("List", "Patient Visit"));
-	page.add_menu_item(__("Nurse Interventions"), () => frappe.set_route("List", "Nurse Interventions"));
-	page.add_menu_item(__("Doctor Consultation"), () => frappe.set_route("List", "Doctor Consultation"));
+	page.add_menu_item(__("Nurse Interventions"), () =>
+		frappe.set_route("List", "Nurse Interventions")
+	);
+	page.add_menu_item(__("Doctor Consultation"), () =>
+		frappe.set_route("List", "Doctor Consultation")
+	);
 	page.add_menu_item(__("Doctor Leave"), () => frappe.set_route("List", "Doctor Leave"));
 
 	page.set_primary_action(__("Refresh"), () => load_stats(page), "refresh");
@@ -62,7 +68,9 @@ function render_profile(page, profile) {
 	}
 	const item = (label, value) =>
 		value
-			? `<span style="margin-right:18px;"><span class="text-muted">${label}:</span> ${frappe.utils.escape_html(value)}</span>`
+			? `<span style="margin-right:18px;"><span class="text-muted">${label}:</span> ${frappe.utils.escape_html(
+					value
+			  )}</span>`
 			: "";
 
 	$target.html(`
@@ -82,8 +90,20 @@ function open_apply_leave_dialog(page) {
 	const dialog = new frappe.ui.Dialog({
 		title: __("Apply Leave"),
 		fields: [
-			{ fieldtype: "Date", fieldname: "from_date", label: __("From Date"), reqd: 1, default: "Today" },
-			{ fieldtype: "Date", fieldname: "to_date", label: __("To Date"), reqd: 1, default: "Today" },
+			{
+				fieldtype: "Date",
+				fieldname: "from_date",
+				label: __("From Date"),
+				reqd: 1,
+				default: "Today",
+			},
+			{
+				fieldtype: "Date",
+				fieldname: "to_date",
+				label: __("To Date"),
+				reqd: 1,
+				default: "Today",
+			},
 			{ fieldtype: "Small Text", fieldname: "reason", label: __("Reason") },
 		],
 		primary_action_label: __("Apply"),
@@ -189,7 +209,9 @@ function render_tiles(page) {
 		const is_active = key === active;
 		return `
 			<div class="dashboard-tile" data-key="${key}" style="
-				flex:1; min-width:160px; border:2px solid ${is_active ? TILE_COLORS[key] : "var(--border-color,#d1d8dd)"};
+				flex:1; min-width:160px; border:2px solid ${
+					is_active ? TILE_COLORS[key] : "var(--border-color,#d1d8dd)"
+				};
 				border-radius:8px; padding:16px; text-align:center; cursor:pointer;
 				background:${is_active ? "var(--control-bg,#f5f7fa)" : "transparent"};">
 				<div style="font-size:32px; font-weight:bold; color:${TILE_COLORS[key]};">${stats[key]}</div>
@@ -197,9 +219,13 @@ function render_tiles(page) {
 			</div>`;
 	};
 
-	$wrapper.find(".dashboard-tiles").html(
-		["assigned", "waiting", "ready", "reports", "visited", "referred", "admitted"].map(tile_html).join("")
-	);
+	$wrapper
+		.find(".dashboard-tiles")
+		.html(
+			["assigned", "waiting", "ready", "reports", "visited", "referred", "admitted"]
+				.map(tile_html)
+				.join("")
+		);
 
 	$wrapper.find(".dashboard-tile").on("click", function () {
 		page._dashboard_active_tile = $(this).data("key");
@@ -215,9 +241,13 @@ function render_list(page) {
 	const visits = stats[`${key}_visits`] || [];
 
 	if (!visits.length) {
-		$wrapper.find(".dashboard-list").html(
-			`<div class="text-muted" style="margin-top:10px;">${__("Nothing here right now.")}</div>`
-		);
+		$wrapper
+			.find(".dashboard-list")
+			.html(
+				`<div class="text-muted" style="margin-top:10px;">${__(
+					"Nothing here right now."
+				)}</div>`
+			);
 		return;
 	}
 
@@ -234,7 +264,11 @@ function render_list(page) {
 	});
 
 	$wrapper.find(".report-btn").on("click", function () {
-		open_lab_report_dialog($(this).data("consultation"), $(this).data("visit"), $(this).data("patient"));
+		open_lab_report_dialog(
+			$(this).data("consultation"),
+			$(this).data("visit"),
+			$(this).data("patient")
+		);
 	});
 }
 
@@ -267,7 +301,9 @@ function visit_table(visits, kind) {
 	const action_cell = (v) => {
 		if (kind === "ready") {
 			const vitals_link = v.nurse_intervention
-				? ` <a href="/app/nurse-interventions/${encodeURIComponent(v.nurse_intervention)}" target="_blank">${__("View Vitals")}</a>`
+				? ` <a href="/app/nurse-interventions/${encodeURIComponent(
+						v.nurse_intervention
+				  )}" target="_blank">${__("View Vitals")}</a>`
 				: "";
 			return `<button class="btn btn-xs btn-primary consult-btn" data-visit="${frappe.utils.escape_html(
 				v.name
@@ -285,28 +321,39 @@ function visit_table(visits, kind) {
 		}
 		if (kind === "visited") {
 			return v.consultation
-				? `<a href="/app/doctor-consultation/${encodeURIComponent(v.consultation)}" target="_blank">${__("View Consultation")}</a>`
+				? `<a href="/app/doctor-consultation/${encodeURIComponent(
+						v.consultation
+				  )}" target="_blank">${__("View Consultation")}</a>`
 				: "";
 		}
 		if (kind === "admitted") {
-			return `<a href="/app/patient-visit/${encodeURIComponent(v.name)}" target="_blank">${__("View Visit")}</a>`;
+			return `<a href="/app/patient-visit/${encodeURIComponent(
+				v.name
+			)}" target="_blank">${__("View Visit")}</a>`;
 		}
 		if (kind === "reports") {
 			const esc = frappe.utils.escape_html;
 			return `<span class="text-muted">${esc(v.tests || "")}</span>
-				<button class="btn btn-xs btn-primary report-btn" style="margin-left:8px" data-consultation="${esc(v.consultation)}"
-					data-visit="${esc(v.name)}" data-patient="${esc(v.patient_name || "")}">${__("View Report")}</button>`;
+				<button class="btn btn-xs btn-primary report-btn" style="margin-left:8px" data-consultation="${esc(
+					v.consultation
+				)}"
+					data-visit="${esc(v.name)}" data-patient="${esc(v.patient_name || "")}">${__(
+				"View Report"
+			)}</button>`;
 		}
 		// "assigned" - the raw overview, mixing all states - shows where each
 		// one currently stands instead of an action to take.
 		if (v.consultation) return `<span class="text-muted">${__("Visited")}</span>`;
-		if (v.nurse_intervention) return `<span class="text-muted">${__("Ready to Consult")}</span>`;
+		if (v.nurse_intervention)
+			return `<span class="text-muted">${__("Ready to Consult")}</span>`;
 		return `<span class="text-muted">${__("Waiting for Vitals")}</span>`;
 	};
 
 	return `
 		<table class="table table-bordered">
-			<thead><tr><th>${__("Visit")}</th><th>${__("Patient")}</th><th>${__("Category")}</th><th></th></tr></thead>
+			<thead><tr><th>${__("Visit")}</th><th>${__("Patient")}</th><th>${__(
+		"Category"
+	)}</th><th></th></tr></thead>
 			<tbody>
 				${visits
 					.map(
@@ -338,11 +385,13 @@ function render_extra_tiles(page) {
 			<div class="text-muted" style="margin-top:4px;">${label}</div>
 		</div>`;
 
-	$wrapper.find(".dashboard-extra-tiles").html(
-		extra_tile(appointments.length, __("Today's Appointments")) +
-			extra_tile(discharge_pending.length, __("Discharge Summary Pending")) +
-			extra_tile(referred_to_me.length, __("Referred to Me"))
-	);
+	$wrapper
+		.find(".dashboard-extra-tiles")
+		.html(
+			extra_tile(appointments.length, __("Today's Appointments")) +
+				extra_tile(discharge_pending.length, __("Discharge Summary Pending")) +
+				extra_tile(referred_to_me.length, __("Referred to Me"))
+		);
 
 	const $tiles = $wrapper.find(".dashboard-extra-tile");
 	$tiles.eq(0).on("click", () => open_appointments_dialog(appointments));
@@ -354,7 +403,9 @@ function open_referred_to_me_dialog(referrals) {
 	const rows = !referrals.length
 		? `<div class="text-muted">${__("No patients referred to you right now.")}</div>`
 		: `<table class="table table-bordered">
-			<thead><tr><th>${__("Patient")}</th><th>${__("Referred By")}</th><th>${__("Date")}</th><th>${__("Diagnosis")}</th></tr></thead>
+			<thead><tr><th>${__("Patient")}</th><th>${__("Referred By")}</th><th>${__("Date")}</th><th>${__(
+				"Diagnosis"
+		  )}</th></tr></thead>
 			<tbody>
 				${referrals
 					.map(
@@ -405,35 +456,81 @@ function open_referred_patient_history_dialog(referral) {
 			const rows = r.message || [];
 			const $content = dialog.$wrapper.find('[data-fieldname="content"]');
 			if (!rows.length) {
-				$content.html(`<div class="text-muted">${__("No visit history on record for this patient.")}</div>`);
+				$content.html(
+					`<div class="text-muted">${__(
+						"No visit history on record for this patient."
+					)}</div>`
+				);
 				return;
 			}
 			$content.html(
 				rows
 					.map((row) => {
 						const meds = (row.prescribed_items || [])
-							.map((p) => `${frappe.utils.escape_html(p.item_name || "")} (${frappe.utils.escape_html(p.dosage || "")}, ${frappe.utils.escape_html(p.duration || "")})`)
+							.map(
+								(p) =>
+									`${frappe.utils.escape_html(
+										p.item_name || ""
+									)} (${frappe.utils.escape_html(
+										p.dosage || ""
+									)}, ${frappe.utils.escape_html(p.duration || "")})`
+							)
 							.join(", ");
 						const tests = (row.suggested_tests || [])
-							.map((t) => `${frappe.utils.escape_html(t.item_name || "")} (${frappe.utils.escape_html(t.test_type || "")})`)
+							.map(
+								(t) =>
+									`${frappe.utils.escape_html(
+										t.item_name || ""
+									)} (${frappe.utils.escape_html(t.test_type || "")})`
+							)
 							.join(", ");
 						const diagnostic_tests = (row.diagnostic_tests || [])
 							.map((d) =>
 								d.status === "Reported"
-									? `${frappe.utils.escape_html(d.item_name || "")}: ${frappe.utils.escape_html(d.result || "")}`
-									: `${frappe.utils.escape_html(d.item_name || "")} (${frappe.utils.escape_html(d.status || "")})`
+									? `${frappe.utils.escape_html(
+											d.item_name || ""
+									  )}: ${frappe.utils.escape_html(d.result || "")}`
+									: `${frappe.utils.escape_html(
+											d.item_name || ""
+									  )} (${frappe.utils.escape_html(d.status || "")})`
 							)
 							.join(", ");
 						return `
 							<div style="border-bottom:1px solid var(--border-color,#d1d8dd); padding:8px 0;">
-								<div><b>${frappe.datetime.str_to_user(row.consultation_datetime)}</b> - ${frappe.utils.escape_html(row.doctor)}
-									<a href="/app/doctor-consultation/${encodeURIComponent(row.name)}" target="_blank" style="margin-left:8px; font-size:12px;">${__("Open")}</a>
+								<div><b>${frappe.datetime.str_to_user(row.consultation_datetime)}</b> - ${frappe.utils.escape_html(
+							row.doctor
+						)}
+									<a href="/app/doctor-consultation/${encodeURIComponent(
+										row.name
+									)}" target="_blank" style="margin-left:8px; font-size:12px;">${__(
+							"Open"
+						)}</a>
 								</div>
-								${row.diagnosis ? `<div><b>${__("Diagnosis")}:</b> ${frappe.utils.escape_html(row.diagnosis)}</div>` : ""}
-								${row.clinical_notes ? `<div><b>${__("Clinical Notes")}:</b> ${frappe.utils.escape_html(row.clinical_notes)}</div>` : ""}
+								${
+									row.diagnosis
+										? `<div><b>${__(
+												"Diagnosis"
+										  )}:</b> ${frappe.utils.escape_html(row.diagnosis)}</div>`
+										: ""
+								}
+								${
+									row.clinical_notes
+										? `<div><b>${__(
+												"Clinical Notes"
+										  )}:</b> ${frappe.utils.escape_html(
+												row.clinical_notes
+										  )}</div>`
+										: ""
+								}
 								${meds ? `<div class="text-muted">${__("Prescribed")}: ${meds}</div>` : ""}
 								${tests ? `<div class="text-muted">${__("Tests Suggested")}: ${tests}</div>` : ""}
-								${diagnostic_tests ? `<div class="text-muted">${__("Test Results")}: ${diagnostic_tests}</div>` : ""}
+								${
+									diagnostic_tests
+										? `<div class="text-muted">${__(
+												"Test Results"
+										  )}: ${diagnostic_tests}</div>`
+										: ""
+								}
 							</div>`;
 					})
 					.join("")
@@ -446,7 +543,9 @@ function open_appointments_dialog(appointments) {
 	const rows = !appointments.length
 		? `<div class="text-muted">${__("Nothing scheduled for today.")}</div>`
 		: `<table class="table table-bordered">
-			<thead><tr><th>${__("Time")}</th><th>${__("Patient")}</th><th>${__("Status")}</th><th>${__("Reason")}</th></tr></thead>
+			<thead><tr><th>${__("Time")}</th><th>${__("Patient")}</th><th>${__("Status")}</th><th>${__(
+				"Reason"
+		  )}</th></tr></thead>
 			<tbody>
 				${appointments
 					.map(
@@ -485,7 +584,9 @@ function open_discharge_pending_dialog(page, visits) {
 	const rows = !visits.length
 		? `<div class="text-muted">${__("Nothing pending.")}</div>`
 		: `<table class="table table-bordered">
-			<thead><tr><th>${__("Visit")}</th><th>${__("Patient")}</th><th>${__("Discharged On")}</th></tr></thead>
+			<thead><tr><th>${__("Visit")}</th><th>${__("Patient")}</th><th>${__(
+				"Discharged On"
+		  )}</th></tr></thead>
 			<tbody>
 				${visits
 					.map(

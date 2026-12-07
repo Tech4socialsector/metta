@@ -2,7 +2,16 @@
 // For license information, please see license.txt
 
 const HO_METHOD = "metta.metta.page.hospital_overview.hospital_overview";
-const HO_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#4a3aa7", "#e34948", "#008300"];
+const HO_COLORS = [
+	"#2a78d6",
+	"#eb6834",
+	"#1baf7a",
+	"#eda100",
+	"#e87ba4",
+	"#4a3aa7",
+	"#e34948",
+	"#008300",
+];
 const HO_TABS = [
 	{ key: "clinical", label: "Clinical Overview" },
 	{ key: "stock", label: "Stock & Pharmacy" },
@@ -75,7 +84,10 @@ function ho_load(page) {
 
 function ho_heroAndTabs(page) {
 	const tabsHtml = HO_TABS.map(
-		(t) => `<button type="button" class="tab-btn ${t.key === page.ho.tab ? "active" : ""}" data-tab="${t.key}">${__(t.label)}</button>`
+		(t) =>
+			`<button type="button" class="tab-btn ${
+				t.key === page.ho.tab ? "active" : ""
+			}" data-tab="${t.key}">${__(t.label)}</button>`
 	).join("");
 	return `
 		<div class="hero-bar">
@@ -97,10 +109,12 @@ function ho_render(page, data) {
 	let colorIdx = 0;
 	const nextColor = () => HO_COLORS[colorIdx++ % HO_COLORS.length];
 	const wrap = (label, value, sub, drillKey) =>
-		`<div class="tile${drillKey ? " clickable" : ""}"${drillKey ? ` data-drill="${drillKey}" role="button" tabindex="0"` : ""} style="border-top-color:${nextColor()};">
+		`<div class="tile${drillKey ? " clickable" : ""}"${
+			drillKey ? ` data-drill="${drillKey}" role="button" tabindex="0"` : ""
+		} style="border-top-color:${nextColor()};">
 			<div class="value-row"><span class="value">${value}</span></div><span class="label">${label}</span>${
-				drillKey ? `<span class="view-all">${__("View list")} →</span>` : ""
-			}
+			drillKey ? `<span class="view-all">${__("View list")} →</span>` : ""
+		}
 		</div>`;
 
 	const deltaChip =
@@ -126,8 +140,15 @@ function ho_render(page, data) {
 		? modeEntries
 				.sort((a, b) => b[1] - a[1])
 				.map(
-					([mode, amt]) => `<div class="tile clickable" data-mode="${frappe.utils.escape_html(mode)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-						<div class="value-row"><span class="value">${format_currency(amt)}</span></div><span class="label">${mode}</span>
+					([
+						mode,
+						amt,
+					]) => `<div class="tile clickable" data-mode="${frappe.utils.escape_html(
+						mode
+					)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
+						<div class="value-row"><span class="value">${format_currency(
+							amt
+						)}</span></div><span class="label">${mode}</span>
 						<span class="view-all">${__("View bills")} →</span>
 					</div>`
 				)
@@ -141,8 +162,12 @@ function ho_render(page, data) {
 	const mixCards = mix.length
 		? mix
 				.map(
-					(row) => `<div class="tile clickable" data-mix="${frappe.utils.escape_html(row.category)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-						<div class="value-row"><span class="value">${row.count}</span></div><span class="label">${row.category}</span>
+					(row) => `<div class="tile clickable" data-mix="${frappe.utils.escape_html(
+						row.category
+					)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
+						<div class="value-row"><span class="value">${row.count}</span></div><span class="label">${
+						row.category
+					}</span>
 						<span class="view-all">${__("View list")} →</span>
 					</div>`
 				)
@@ -157,12 +182,22 @@ function ho_render(page, data) {
 		.join("");
 
 	const doctorOptions = [`<option value="">${__("All Doctors")}</option>`]
-		.concat(page.ho.doctors.map((d) => `<option value="${frappe.utils.escape_html(d)}" ${d === page.ho.doctor ? "selected" : ""}>${d}</option>`))
+		.concat(
+			page.ho.doctors.map(
+				(d) =>
+					`<option value="${frappe.utils.escape_html(d)}" ${
+						d === page.ho.doctor ? "selected" : ""
+					}>${d}</option>`
+			)
+		)
 		.join("");
 	const categoryOptions = [`<option value="">${__("All Categories")}</option>`]
 		.concat(
 			page.ho.categories.map(
-				(c) => `<option value="${frappe.utils.escape_html(c)}" ${c === page.ho.category ? "selected" : ""}>${c}</option>`
+				(c) =>
+					`<option value="${frappe.utils.escape_html(c)}" ${
+						c === page.ho.category ? "selected" : ""
+					}>${c}</option>`
 			)
 		)
 		.join("");
@@ -197,44 +232,94 @@ function ho_render(page, data) {
 			<div class="section-label"><span>${__("Patient Volume")}</span><span class="rule"></span></div>
 			<div class="tile-grid">
 				<div class="tile clickable" data-drill="registered" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-					<div class="value-row"><span class="value">${data.registered_count || 0}</span>${deltaChip}</div><span class="label">${__("Registered")}</span>
+					<div class="value-row"><span class="value">${
+						data.registered_count || 0
+					}</span>${deltaChip}</div><span class="label">${__("Registered")}</span>
 					<span class="view-all">${__("View list")} →</span>
 				</div>
 				${wrap(__("OP Visits"), data.visits_op || 0, __("Outpatient · Patient Visit"), "op_visits")}
 				${wrap(__("IP Visits"), data.visits_ip || 0, __("Inpatient · Patient Visit"), "ip_visits")}
-				${wrap(__("Currently Admitted (IP)"), data.currently_admitted || 0, __("Across Ward & Room beds"), "currently_admitted")}
+				${wrap(
+					__("Currently Admitted (IP)"),
+					data.currently_admitted || 0,
+					__("Across Ward & Room beds"),
+					"currently_admitted"
+				)}
 			</div>
 		</section>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Clinical Flow")}</span><span class="rule"></span><span class="hint">${__("Doctor filter changes the tile below")}</span></div>
+			<div class="section-label"><span>${__(
+				"Clinical Flow"
+			)}</span><span class="rule"></span><span class="hint">${__(
+		"Doctor filter changes the tile below"
+	)}</span></div>
 			<div class="tile-grid">
-				${wrap(__("Vitals Completed"), data.nurse_done || 0, __("Nurse Interventions · status = Completed"), "vitals_completed")}
-				${wrap(__("Vitals Pending"), data.nurse_pending || 0, __("Nurse Interventions · status = Pending"), "vitals_pending")}
+				${wrap(
+					__("Vitals Completed"),
+					data.nurse_done || 0,
+					__("Nurse Interventions · status = Completed"),
+					"vitals_completed"
+				)}
+				${wrap(
+					__("Vitals Pending"),
+					data.nurse_pending || 0,
+					__("Nurse Interventions · status = Pending"),
+					"vitals_pending"
+				)}
 				<div class="tile clickable" data-drill="seen_by_doctor" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-					<div class="value-row"><span class="value">${data.seen_count || 0}</span></div><span class="label">${__("Seen by Doctor")} — ${doctorLabel}</span>
+					<div class="value-row"><span class="value">${
+						data.seen_count || 0
+					}</span></div><span class="label">${__(
+		"Seen by Doctor"
+	)} — ${doctorLabel}</span>
 					<span class="view-all">${__("View list")} →</span>
 				</div>
-				${wrap(__("Referrals"), data.referral_count || 0, __("Doctor Consultation → Referred To"), "referrals")}
+				${wrap(
+					__("Referrals"),
+					data.referral_count || 0,
+					__("Doctor Consultation → Referred To"),
+					"referrals"
+				)}
 			</div>
 			<div class="chart-panel" style="margin-top:12px;">
 				<h3>${__("Doctor-wise")}</h3>
 				<div class="chart-sub">${__("Highlights change with the filter bar above")}</div>
 				<div class="table-scroll">
 					<table class="doc-table">
-						<thead><tr><th>${__("Doctor")}</th><th>${__("Visits")}</th><th>${__("Seen")}</th><th>${__("Seen %")}</th></tr></thead>
-						<tbody>${docRows || `<tr><td colspan="4" class="sub">${__("No data in this range")}</td></tr>`}</tbody>
+						<thead><tr><th>${__("Doctor")}</th><th>${__("Visits")}</th><th>${__("Seen")}</th><th>${__(
+		"Seen %"
+	)}</th></tr></thead>
+						<tbody>${
+							docRows ||
+							`<tr><td colspan="4" class="sub">${__(
+								"No data in this range"
+							)}</td></tr>`
+						}</tbody>
 					</table>
 				</div>
 			</div>
 		</section>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Admission & Discharge")}</span><span class="rule"></span></div>
+			<div class="section-label"><span>${__(
+				"Admission & Discharge"
+			)}</span><span class="rule"></span></div>
 			<div class="tile-grid">
-				${wrap(__("Discharged"), data.discharged_count || 0, __("Patient Visit · admission_status"), "discharged")}
-				<div class="tile${data.discharge_summary_pending > 0 ? " clickable" : ""}" ${data.discharge_summary_pending > 0 ? 'data-drill="discharge_pending" role="button" tabindex="0"' : ""} style="border-top-color:${nextColor()};">
-					<div class="value-row"><span class="value">${data.discharge_summary_pending || 0}</span></div><span class="label">${__("Discharge Summary Pending")}</span>
+				${wrap(
+					__("Discharged"),
+					data.discharged_count || 0,
+					__("Patient Visit · admission_status"),
+					"discharged"
+				)}
+				<div class="tile${data.discharge_summary_pending > 0 ? " clickable" : ""}" ${
+		data.discharge_summary_pending > 0
+			? 'data-drill="discharge_pending" role="button" tabindex="0"'
+			: ""
+	} style="border-top-color:${nextColor()};">
+					<div class="value-row"><span class="value">${
+						data.discharge_summary_pending || 0
+					}</span></div><span class="label">${__("Discharge Summary Pending")}</span>
 					${dischargeStatus}
 					${data.discharge_summary_pending > 0 ? `<span class="view-all">${__("View list")} →</span>` : ""}
 				</div>
@@ -243,20 +328,63 @@ function ho_render(page, data) {
 		</section>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Billing · Subsidy (Charity) · TDS")}</span><span class="rule"></span></div>
+			<div class="section-label"><span>${__(
+				"Billing · Subsidy (Charity) · TDS"
+			)}</span><span class="rule"></span></div>
 			<div class="tile-grid">
-				${wrap(__("Total Collected"), format_currency(data.total_collected || 0), modeSub, "total_collected")}
-				${wrap(__("Advance Collected"), format_currency(data.advance_collected_amount || 0), `${data.advance_collected_count || 0} ${__("receipts")} · ${__("Patient Advance")}`, "advance")}
-				${wrap(__("Subsidy — General Patients"), format_currency(data.subsidy_general_amount || 0), `${__("Given to")} ${data.subsidy_general_count || 0} ${__("bills")}`, "subsidy_general")}
-				${wrap(__("Subsidy — Staff & Dependents"), format_currency(data.subsidy_staff_amount || 0), `${__("Given to")} ${data.subsidy_staff_count || 0} ${__("bills")}`, "subsidy_staff")}
-				${wrap(__("TDS / Markup Collected"), format_currency(data.tds_amount || 0), `${data.tds_count || 0} ${__("bills")}`, "tds")}
+				${wrap(
+					__("Total Collected"),
+					format_currency(data.total_collected || 0),
+					modeSub,
+					"total_collected"
+				)}
+				${wrap(
+					__("Advance Collected"),
+					format_currency(data.advance_collected_amount || 0),
+					`${data.advance_collected_count || 0} ${__("receipts")} · ${__(
+						"Patient Advance"
+					)}`,
+					"advance"
+				)}
+				${wrap(
+					__("Subsidy — General Patients"),
+					format_currency(data.subsidy_general_amount || 0),
+					`${__("Given to")} ${data.subsidy_general_count || 0} ${__("bills")}`,
+					"subsidy_general"
+				)}
+				${wrap(
+					__("Subsidy — Staff & Dependents"),
+					format_currency(data.subsidy_staff_amount || 0),
+					`${__("Given to")} ${data.subsidy_staff_count || 0} ${__("bills")}`,
+					"subsidy_staff"
+				)}
+				${wrap(
+					__("TDS / Markup Collected"),
+					format_currency(data.tds_amount || 0),
+					`${data.tds_count || 0} ${__("bills")}`,
+					"tds"
+				)}
 			</div>
-			${modeCards ? `<div class="section-label" style="margin-top:20px;"><span>${__("Collections by Payment Mode")}</span><span class="rule"></span><span class="hint">${__("Click a card to open the matching bills in a new tab")}</span></div><div class="tile-grid">${modeCards}</div>` : ""}
+			${
+				modeCards
+					? `<div class="section-label" style="margin-top:20px;"><span>${__(
+							"Collections by Payment Mode"
+					  )}</span><span class="rule"></span><span class="hint">${__(
+							"Click a card to open the matching bills in a new tab"
+					  )}</span></div><div class="tile-grid">${modeCards}</div>`
+					: ""
+			}
 		</section>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Patient Mix")}</span><span class="rule"></span><span class="hint">${__("Visits in this range, by billing category")}</span></div>
-			<div class="tile-grid">${mixCards || `<div class="sub">${__("No visits in this range")}</div>`}</div>
+			<div class="section-label"><span>${__(
+				"Patient Mix"
+			)}</span><span class="rule"></span><span class="hint">${__(
+		"Visits in this range, by billing category"
+	)}</span></div>
+			<div class="tile-grid">${
+				mixCards || `<div class="sub">${__("No visits in this range")}</div>`
+			}</div>
 		</section>
 	`;
 
@@ -284,29 +412,45 @@ function ho_renderStock(page, data) {
 	let colorIdx = 0;
 	const nextColor = () => HO_COLORS[colorIdx++ % HO_COLORS.length];
 	const wrap = (label, value, sub, drillKey) =>
-		`<div class="tile${drillKey ? " clickable" : ""}"${drillKey ? ` data-drill="${drillKey}" role="button" tabindex="0"` : ""} style="border-top-color:${nextColor()};">
+		`<div class="tile${drillKey ? " clickable" : ""}"${
+			drillKey ? ` data-drill="${drillKey}" role="button" tabindex="0"` : ""
+		} style="border-top-color:${nextColor()};">
 			<div class="value-row"><span class="value">${value}</span></div><span class="label">${label}</span>${
-				drillKey ? `<span class="view-all">${__("View list")} →</span>` : ""
-			}
+			drillKey ? `<span class="view-all">${__("View list")} →</span>` : ""
+		}
 		</div>`;
 
 	const warehouseOptions = [`<option value="">${__("All Warehouses")}</option>`]
 		.concat(
 			page.ho.warehouses.map(
-				(w) => `<option value="${frappe.utils.escape_html(w)}" ${w === page.ho.warehouse ? "selected" : ""}>${w}</option>`
+				(w) =>
+					`<option value="${frappe.utils.escape_html(w)}" ${
+						w === page.ho.warehouse ? "selected" : ""
+					}>${w}</option>`
 			)
 		)
 		.join("");
 	const itemCatOptions = ["", "Medicine", "Consumable"]
-		.map((c) => `<option value="${c}" ${c === page.ho.item_category ? "selected" : ""}>${c || __("All Categories")}</option>`)
+		.map(
+			(c) =>
+				`<option value="${c}" ${c === page.ho.item_category ? "selected" : ""}>${
+					c || __("All Categories")
+				}</option>`
+		)
 		.join("");
 
 	const byLocation = data.stock_by_location || [];
 	const locationCards = byLocation.length
 		? byLocation
 				.map(
-					(row) => `<div class="tile clickable" data-location="${frappe.utils.escape_html(row.category)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-						<div class="value-row"><span class="value">${format_currency(row.value)}</span></div><span class="label">${row.category}</span>
+					(
+						row
+					) => `<div class="tile clickable" data-location="${frappe.utils.escape_html(
+						row.category
+					)}" role="button" tabindex="0" style="border-top-color:${nextColor()};">
+						<div class="value-row"><span class="value">${format_currency(
+							row.value
+						)}</span></div><span class="label">${row.category}</span>
 						<span class="view-all">${__("View list")} →</span>
 					</div>`
 				)
@@ -315,13 +459,17 @@ function ho_renderStock(page, data) {
 
 	const issuesByLocation = Object.entries(data.issues_by_location || {});
 	const issuesSub = issuesByLocation.length
-		? `${data.issues_qty || 0} ${__("units")} · ` + issuesByLocation.map(([loc, qty]) => `${loc} ${qty}`).join(" · ")
+		? `${data.issues_qty || 0} ${__("units")} · ` +
+		  issuesByLocation.map(([loc, qty]) => `${loc} ${qty}`).join(" · ")
 		: __("No material issued in this range");
 
 	const supplierRows = (data.top_suppliers || [])
 		.map((s) => {
-			const chipClass = s.status === "Paid" ? "ok" : s.status === "Overdue" ? "crit" : "warn";
-			return `<tr><td>${s.supplier}</td><td>${s.orders}</td><td>${format_currency(s.spend)}</td><td><span class="status-chip ${chipClass}">${s.status}</span></td></tr>`;
+			const chipClass =
+				s.status === "Paid" ? "ok" : s.status === "Overdue" ? "crit" : "warn";
+			return `<tr><td>${s.supplier}</td><td>${s.orders}</td><td>${format_currency(
+				s.spend
+			)}</td><td><span class="status-chip ${chipClass}">${s.status}</span></td></tr>`;
 		})
 		.join("");
 
@@ -352,35 +500,85 @@ function ho_renderStock(page, data) {
 		</div>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Stock Levels & Alerts")}</span><span class="rule"></span></div>
+			<div class="section-label"><span>${__(
+				"Stock Levels & Alerts"
+			)}</span><span class="rule"></span></div>
 			<div class="tile-grid">
-				${wrap(__("Low Stock Items"), data.low_stock_count || 0, __("At or below reorder level"), "low_stock")}
+				${wrap(
+					__("Low Stock Items"),
+					data.low_stock_count || 0,
+					__("At or below reorder level"),
+					"low_stock"
+				)}
 				<div class="tile clickable" data-drill="near_expiry" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-					<div class="value-row"><span class="value">${data.near_expiry_count || 0}</span></div><span class="label">${__("Near-Expiry Batches")}</span>
+					<div class="value-row"><span class="value">${
+						data.near_expiry_count || 0
+					}</span></div><span class="label">${__("Near-Expiry Batches")}</span>
 					<span class="view-all">${__("View list")} →</span>
 				</div>
 				<div class="tile clickable" data-drill="expired" role="button" tabindex="0" style="border-top-color:${nextColor()};">
-					<div class="value-row"><span class="value">${data.expired_count || 0}</span></div><span class="label">${__("Expired Stock (not removed)")}</span>
-					<span class="status-pill"><span class="dot" style="background:var(--ho-critical);"></span>${format_currency(data.expired_value || 0)} — ${__("remove now")}</span>
+					<div class="value-row"><span class="value">${
+						data.expired_count || 0
+					}</span></div><span class="label">${__("Expired Stock (not removed)")}</span>
+					<span class="status-pill"><span class="dot" style="background:var(--ho-critical);"></span>${format_currency(
+						data.expired_value || 0
+					)} — ${__("remove now")}</span>
 					<span class="view-all">${__("View list")} →</span>
 				</div>
-				${wrap(__("Total Stock Value"), format_currency(data.total_stock_value || 0), __("Across selected warehouses"), "total_stock_value")}
+				${wrap(
+					__("Total Stock Value"),
+					format_currency(data.total_stock_value || 0),
+					__("Across selected warehouses"),
+					"total_stock_value"
+				)}
 			</div>
-			${locationCards ? `<div class="section-label" style="margin-top:20px;"><span>${__("Stock Value by Location")}</span><span class="rule"></span><span class="hint">${__("Current on-hand value, by warehouse")}</span></div><div class="tile-grid">${locationCards}</div>` : ""}
+			${
+				locationCards
+					? `<div class="section-label" style="margin-top:20px;"><span>${__(
+							"Stock Value by Location"
+					  )}</span><span class="rule"></span><span class="hint">${__(
+							"Current on-hand value, by warehouse"
+					  )}</span></div><div class="tile-grid">${locationCards}</div>`
+					: ""
+			}
 		</section>
 
 		<section class="block">
 			<div class="section-label"><span>${__("Procurement")}</span><span class="rule"></span></div>
 			<div class="tile-grid">
-				${wrap(__("Pending Purchase Orders"), data.pending_po_count || 0, __("Approval, dealer or partial-receipt stage"), "pending_po")}
-				${wrap(__("Overdue Deliveries"), data.overdue_po_count || 0, __("Past expected delivery date"), "overdue_po")}
-				${wrap(__("Pending Supplier Payments"), format_currency(data.pending_payment_amount || 0), `${__("Across")} ${data.pending_payment_count || 0} ${__("bills")}`, "pending_payment")}
-				${wrap(__("Overdue Payments"), format_currency(data.overdue_payment_amount || 0), `${data.overdue_payment_count || 0} ${__("bill(s) past due date")}`, "overdue_payment")}
+				${wrap(
+					__("Pending Purchase Orders"),
+					data.pending_po_count || 0,
+					__("Approval, dealer or partial-receipt stage"),
+					"pending_po"
+				)}
+				${wrap(
+					__("Overdue Deliveries"),
+					data.overdue_po_count || 0,
+					__("Past expected delivery date"),
+					"overdue_po"
+				)}
+				${wrap(
+					__("Pending Supplier Payments"),
+					format_currency(data.pending_payment_amount || 0),
+					`${__("Across")} ${data.pending_payment_count || 0} ${__("bills")}`,
+					"pending_payment"
+				)}
+				${wrap(
+					__("Overdue Payments"),
+					format_currency(data.overdue_payment_amount || 0),
+					`${data.overdue_payment_count || 0} ${__("bill(s) past due date")}`,
+					"overdue_payment"
+				)}
 			</div>
 		</section>
 
 		<section class="block">
-			<div class="section-label"><span>${__("Consumption")}</span><span class="rule"></span><span class="hint">${__("In the selected date range")}</span></div>
+			<div class="section-label"><span>${__(
+				"Consumption"
+			)}</span><span class="rule"></span><span class="hint">${__(
+		"In the selected date range"
+	)}</span></div>
 			<div class="tile-grid">
 				${wrap(__("Material Issued"), data.issues_count || 0, issuesSub, "material_issued")}
 			</div>
@@ -389,8 +587,15 @@ function ho_renderStock(page, data) {
 				<div class="chart-sub">${__("In the selected date range, from Purchase Bill")}</div>
 				<div class="table-scroll">
 					<table class="doc-table">
-						<thead><tr><th>${__("Supplier")}</th><th>${__("Orders")}</th><th>${__("Spend")}</th><th>${__("Payment Status")}</th></tr></thead>
-						<tbody>${supplierRows || `<tr><td colspan="4" class="sub">${__("No bills in this range")}</td></tr>`}</tbody>
+						<thead><tr><th>${__("Supplier")}</th><th>${__("Orders")}</th><th>${__("Spend")}</th><th>${__(
+		"Payment Status"
+	)}</th></tr></thead>
+						<tbody>${
+							supplierRows ||
+							`<tr><td colspan="4" class="sub">${__(
+								"No bills in this range"
+							)}</td></tr>`
+						}</tbody>
 					</table>
 				</div>
 			</div>
@@ -420,7 +625,8 @@ function ho_wireStockEvents(page, $root, data) {
 
 	ho_wireDrilldowns($root, (key) => ho_stockDrillTarget(key, page, data));
 
-	$root.find(".tile[data-location]")
+	$root
+		.find(".tile[data-location]")
 		.on("click", function () {
 			ho_openLocationList(data, $(this).data("location"));
 		})
@@ -446,7 +652,8 @@ function ho_wireTabs(page, $root) {
 
 function ho_wireEvents(page, $root, data) {
 	ho_wireTabs(page, $root);
-	$root.find(".tile[data-mode]")
+	$root
+		.find(".tile[data-mode]")
 		.on("click", function () {
 			ho_openBillingList(page, data, $(this).data("mode"));
 		})
@@ -456,7 +663,8 @@ function ho_wireEvents(page, $root, data) {
 				ho_openBillingList(page, data, $(this).data("mode"));
 			}
 		});
-	$root.find(".tile[data-mix]")
+	$root
+		.find(".tile[data-mix]")
 		.on("click", function () {
 			ho_openMixList(page, data, $(this).data("mix"));
 		})
@@ -493,75 +701,166 @@ function ho_clinicalDrillTarget(key, page, data) {
 	const between = ho_between(data);
 	switch (key) {
 		case "registered":
-			return { doctype: "Patient Registration", filters: { creation: between, billing_category: page.ho.category || undefined } };
+			return {
+				doctype: "Patient Registration",
+				filters: { creation: between, billing_category: page.ho.category || undefined },
+			};
 		case "op_visits":
-			return { doctype: "Patient Visit", filters: { creation: between, registration_category: "OP" } };
+			return {
+				doctype: "Patient Visit",
+				filters: { creation: between, registration_category: "OP" },
+			};
 		case "ip_visits":
-			return { doctype: "Patient Visit", filters: { creation: between, registration_category: "IP" } };
+			return {
+				doctype: "Patient Visit",
+				filters: { creation: between, registration_category: "IP" },
+			};
 		case "currently_admitted":
 			return { doctype: "Patient Visit", filters: { admission_status: "Admitted" } };
 		case "vitals_completed":
-			return { doctype: "Nurse Interventions", filters: { date: between, status: "Completed" } };
+			return {
+				doctype: "Nurse Interventions",
+				filters: { date: between, status: "Completed" },
+			};
 		case "vitals_pending":
-			return { doctype: "Nurse Interventions", filters: { date: between, status: "Pending" } };
+			return {
+				doctype: "Nurse Interventions",
+				filters: { date: between, status: "Pending" },
+			};
 		case "seen_by_doctor":
-			return { doctype: "Doctor Consultation", filters: { consultation_datetime: between, doctor: page.ho.doctor || undefined } };
+			return {
+				doctype: "Doctor Consultation",
+				filters: { consultation_datetime: between, doctor: page.ho.doctor || undefined },
+			};
 		case "referrals":
 			return {
 				doctype: "Doctor Consultation",
-				filters: { consultation_datetime: between, doctor: page.ho.doctor || undefined, referred_to: ["is", "set"] },
+				filters: {
+					consultation_datetime: between,
+					doctor: page.ho.doctor || undefined,
+					referred_to: ["is", "set"],
+				},
 			};
 		case "discharged":
-			return { doctype: "Patient Visit", filters: { admission_status: "Discharged", discharge_date: between } };
+			return {
+				doctype: "Patient Visit",
+				filters: { admission_status: "Discharged", discharge_date: between },
+			};
 		case "discharge_pending":
-			return { doctype: "Patient Visit", filters: { name: ["in", data.discharge_summary_pending_visits || []] } };
+			return {
+				doctype: "Patient Visit",
+				filters: { name: ["in", data.discharge_summary_pending_visits || []] },
+			};
 		case "mlc":
 			return { doctype: "Patient Visit", filters: { creation: between, is_mlc_case: 1 } };
 		case "total_collected":
-			return { doctype: "Billing", filters: { docstatus: 1, sale_datetime: between, billing_category: page.ho.category || undefined } };
+			return {
+				doctype: "Billing",
+				filters: {
+					docstatus: 1,
+					sale_datetime: between,
+					billing_category: page.ho.category || undefined,
+				},
+			};
 		case "advance":
 			return { doctype: "Patient Advance", filters: { received_on: between } };
 		case "subsidy_general":
 			return {
 				doctype: "Billing",
-				filters: { docstatus: 1, sale_datetime: between, billing_category: "General", charity_amount: [">", 0] },
+				filters: {
+					docstatus: 1,
+					sale_datetime: between,
+					billing_category: "General",
+					charity_amount: [">", 0],
+				},
 			};
 		case "subsidy_staff":
 			return {
 				doctype: "Billing",
-				filters: { docstatus: 1, sale_datetime: between, billing_category: ["in", ["Staff", "Staff Dependent"]], charity_amount: [">", 0] },
+				filters: {
+					docstatus: 1,
+					sale_datetime: between,
+					billing_category: ["in", ["Staff", "Staff Dependent"]],
+					charity_amount: [">", 0],
+				},
 			};
 		case "tds":
-			return { doctype: "Billing", filters: { docstatus: 1, sale_datetime: between, adjustment_type: "Increase", charity_amount: [">", 0] } };
+			return {
+				doctype: "Billing",
+				filters: {
+					docstatus: 1,
+					sale_datetime: between,
+					adjustment_type: "Increase",
+					charity_amount: [">", 0],
+				},
+			};
 		default:
 			return null;
 	}
 }
 
-const HO_PENDING_PO_STATUSES = ["Pending Approval", "Approved", "Sent to Dealer", "Partially Received"];
+const HO_PENDING_PO_STATUSES = [
+	"Pending Approval",
+	"Approved",
+	"Sent to Dealer",
+	"Partially Received",
+];
 
 function ho_stockDrillTarget(key, page, data) {
 	const between = ho_between(data);
 	const today = frappe.datetime.get_today();
 	switch (key) {
 		case "low_stock":
-			return { doctype: "Stock Balance", filters: { name: ["in", data.low_stock_names || []] } };
+			return {
+				doctype: "Stock Balance",
+				filters: { name: ["in", data.low_stock_names || []] },
+			};
 		case "near_expiry":
-			return { doctype: "Batch", filters: { expiry_date: ["between", [today, frappe.datetime.add_days(today, 90)]] } };
+			return {
+				doctype: "Batch",
+				filters: {
+					expiry_date: ["between", [today, frappe.datetime.add_days(today, 90)]],
+				},
+			};
 		case "expired":
 			return { doctype: "Batch", filters: { expiry_date: ["<", today] } };
 		case "total_stock_value":
-			return { doctype: "Stock Balance", filters: { actual_qty: [">", 0], warehouse: page.ho.warehouse || undefined } };
+			return {
+				doctype: "Stock Balance",
+				filters: { actual_qty: [">", 0], warehouse: page.ho.warehouse || undefined },
+			};
 		case "pending_po":
-			return { doctype: "Purchase Order", filters: { status: ["in", HO_PENDING_PO_STATUSES] } };
+			return {
+				doctype: "Purchase Order",
+				filters: { status: ["in", HO_PENDING_PO_STATUSES] },
+			};
 		case "overdue_po":
-			return { doctype: "Purchase Order", filters: { status: ["in", HO_PENDING_PO_STATUSES], expected_delivery: ["<", today] } };
+			return {
+				doctype: "Purchase Order",
+				filters: {
+					status: ["in", HO_PENDING_PO_STATUSES],
+					expected_delivery: ["<", today],
+				},
+			};
 		case "pending_payment":
-			return { doctype: "Purchase Bill", filters: { docstatus: 1, payment_status: ["!=", "Paid"] } };
+			return {
+				doctype: "Purchase Bill",
+				filters: { docstatus: 1, payment_status: ["!=", "Paid"] },
+			};
 		case "overdue_payment":
-			return { doctype: "Purchase Bill", filters: { docstatus: 1, payment_status: ["!=", "Paid"], due_date: ["<", today] } };
+			return {
+				doctype: "Purchase Bill",
+				filters: { docstatus: 1, payment_status: ["!=", "Paid"], due_date: ["<", today] },
+			};
 		case "material_issued":
-			return { doctype: "Material Issue", filters: { docstatus: 1, issue_date_time: between, warehouse: page.ho.warehouse || undefined } };
+			return {
+				doctype: "Material Issue",
+				filters: {
+					docstatus: 1,
+					issue_date_time: between,
+					warehouse: page.ho.warehouse || undefined,
+				},
+			};
 		default:
 			return null;
 	}
@@ -572,7 +871,8 @@ function ho_wireDrilldowns($root, resolver) {
 		const target = resolver($(this).data("drill"));
 		if (target) ho_openList(target.doctype, target.filters);
 	};
-	$root.find("[data-drill]")
+	$root
+		.find("[data-drill]")
 		.on("click", go)
 		.on("keydown", function (e) {
 			if (e.key === "Enter" || e.key === " ") {
@@ -608,7 +908,10 @@ function ho_openList(doctype, filters) {
 	const params = new URLSearchParams();
 	Object.entries(filters).forEach(([field, val]) => {
 		if (val === undefined || val === null || val === "") return;
-		params.set(field, typeof val === "string" || typeof val === "number" ? val : JSON.stringify(val));
+		params.set(
+			field,
+			typeof val === "string" || typeof val === "number" ? val : JSON.stringify(val)
+		);
 	});
 	const route = frappe.router.slug(doctype);
 	window.open(`/app/${route}?${params.toString()}`, "_blank");

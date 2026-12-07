@@ -8,7 +8,14 @@ frappe.pages["purchase-return-summary"].on_page_load = function (wrapper) {
 	new PurchaseReturnSummary(page);
 };
 
-const RETURN_STATUS_OPTIONS = ["", "Submitted", "Credit Received", "Replacement Pending", "Replacement Received", "Cancelled"];
+const RETURN_STATUS_OPTIONS = [
+	"",
+	"Submitted",
+	"Credit Received",
+	"Replacement Pending",
+	"Replacement Received",
+	"Cancelled",
+];
 const RETURN_REASON_OPTIONS = ["", "Damaged", "Expired", "Short Expiry", "Excess", "Recall"];
 
 const RETURN_STATUS_INDICATOR = {
@@ -226,7 +233,12 @@ class PurchaseReturnSummary {
 			fieldtype: "Date",
 			reqd: 1,
 		});
-		this.supplier_field = field({ fieldname: "supplier", label: __("Supplier"), fieldtype: "Link", options: "Supplier" });
+		this.supplier_field = field({
+			fieldname: "supplier",
+			label: __("Supplier"),
+			fieldtype: "Link",
+			options: "Supplier",
+		});
 		this.warehouse_field = field({
 			fieldname: "warehouse",
 			label: __("Warehouse (Outlet)"),
@@ -255,13 +267,19 @@ class PurchaseReturnSummary {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
 		btn(__("Today"), () => this.set_range_today());
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range_today() {
@@ -273,14 +291,21 @@ class PurchaseReturnSummary {
 		// set_value() is async (goes through frappe.run_serially) - Generate
 		// must wait on this or it reads the fields' old (still empty) value
 		// and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="prs-cards"></div>`).appendTo(this.page.body);
 		this.reason_area = $(`<div></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
-		this.table_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
+		this.table_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate() {
@@ -346,7 +371,10 @@ class PurchaseReturnSummary {
 
 		const total_returns = all_returns.length;
 		const total_qty_returned = rows.reduce((sum, row) => sum + flt(row.qty_returned), 0);
-		const total_credit_amount = all_returns.reduce((sum, ret) => sum + ret.total_credit_amount, 0);
+		const total_credit_amount = all_returns.reduce(
+			(sum, ret) => sum + ret.total_credit_amount,
+			0
+		);
 		const pending_credit = all_returns
 			.filter((ret) => OPEN_STATUSES.includes(ret.status))
 			.reduce((sum, ret) => sum + ret.total_credit_amount, 0);
@@ -372,7 +400,9 @@ class PurchaseReturnSummary {
 
 		if (!rows.length) {
 			this.reason_area.empty();
-			this.table_area.html(`<p class="text-muted">${__("No Purchase Returns found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No Purchase Returns found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -397,7 +427,10 @@ class PurchaseReturnSummary {
 			.map((g) => {
 				const supplier_slug = `sup-${slugify(g.supplier)}`;
 				const returns = Array.from(g.returns.values());
-				const supplier_total_credit = returns.reduce((sum, ret) => sum + ret.total_credit_amount, 0);
+				const supplier_total_credit = returns.reduce(
+					(sum, ret) => sum + ret.total_credit_amount,
+					0
+				);
 				const supplier_qty = returns.reduce((sum, ret) => sum + ret.total_qty_returned, 0);
 
 				const group_row = `
@@ -405,7 +438,9 @@ class PurchaseReturnSummary {
 					<td class="prs-toggle" data-target="${supplier_slug}">▶</td>
 					<td colspan="4">
 						<strong>${frappe.utils.escape_html(g.supplier || "")}</strong>
-						&nbsp; <span class="indicator-pill gray"><span>${returns.length} ${returns.length === 1 ? __("return") : __("returns")}</span></span>
+						&nbsp; <span class="indicator-pill gray"><span>${returns.length} ${
+					returns.length === 1 ? __("return") : __("returns")
+				}</span></span>
 					</td>
 					<td class="text-center">${supplier_qty}</td>
 					<td></td>
@@ -421,10 +456,16 @@ class PurchaseReturnSummary {
 
 						const trace_bits = [];
 						if (ret.original_purchase_order)
-							trace_bits.push(`${__("From PO")}: <a href="/app/purchase-order/${ret.original_purchase_order}">${ret.original_purchase_order}</a>`);
+							trace_bits.push(
+								`${__("From PO")}: <a href="/app/purchase-order/${
+									ret.original_purchase_order
+								}">${ret.original_purchase_order}</a>`
+							);
 						if (ret.replacement_purchase_order)
 							trace_bits.push(
-								`${__("Replacement PO")}: <a href="/app/purchase-order/${ret.replacement_purchase_order}">${ret.replacement_purchase_order}</a>`
+								`${__("Replacement PO")}: <a href="/app/purchase-order/${
+									ret.replacement_purchase_order
+								}">${ret.replacement_purchase_order}</a>`
 							);
 
 						const return_row = `
@@ -433,13 +474,23 @@ class PurchaseReturnSummary {
 							<td>${format_ddmmyy(ret.return_date_time)}</td>
 							<td><a href="/app/purchase-return/${ret.purchase_return}">${ret.purchase_return}</a></td>
 							<td colspan="2">
-								<span class="indicator-pill gray"><span>${item_count} ${item_count === 1 ? __("item") : __("items")}</span></span>
-								${trace_bits.length ? `<div class="text-muted" style="font-size: 11px; margin-top: 2px;">${trace_bits.join(" &nbsp;|&nbsp; ")}</div>` : ""}
+								<span class="indicator-pill gray"><span>${item_count} ${
+							item_count === 1 ? __("item") : __("items")
+						}</span></span>
+								${
+									trace_bits.length
+										? `<div class="text-muted" style="font-size: 11px; margin-top: 2px;">${trace_bits.join(
+												" &nbsp;|&nbsp; "
+										  )}</div>`
+										: ""
+								}
 							</td>
 							<td class="text-center">${ret.total_qty_returned}</td>
 							<td></td>
 							<td class="text-center">${format_currency(ret.total_credit_amount)}</td>
-							<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(ret.status || "")}</span></span></td>
+							<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(
+							ret.status || ""
+						)}</span></span></td>
 						</tr>`;
 
 						const item_rows = ret.items
@@ -523,7 +574,11 @@ class PurchaseReturnSummary {
 			.sort((a, b) => b[1].amount - a[1].amount)
 			.map(
 				([reason, r]) =>
-					`<div class="prs-reason-chip"><strong>${frappe.utils.escape_html(reason)}</strong>: ${r.count} ${r.count === 1 ? __("line") : __("lines")}, ${format_currency(r.amount)}</div>`
+					`<div class="prs-reason-chip"><strong>${frappe.utils.escape_html(
+						reason
+					)}</strong>: ${r.count} ${
+						r.count === 1 ? __("line") : __("lines")
+					}, ${format_currency(r.amount)}</div>`
 			)
 			.join("");
 
@@ -572,17 +627,38 @@ class PurchaseReturnSummary {
 		const total_qty_returned = rows.reduce((sum, row) => sum + flt(row.qty_returned), 0);
 		const groups = this.group_by_supplier(rows);
 		const all_returns = groups.flatMap((g) => Array.from(g.returns.values()));
-		const total_credit_amount = all_returns.reduce((sum, ret) => sum + ret.total_credit_amount, 0);
-		data.push([__("Total"), "", "", "", "", "", "", "", "", total_qty_returned, "", format_currency(total_credit_amount), ""]);
+		const total_credit_amount = all_returns.reduce(
+			(sum, ret) => sum + ret.total_credit_amount,
+			0
+		);
+		data.push([
+			__("Total"),
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			total_qty_returned,
+			"",
+			format_currency(total_credit_amount),
+			"",
+		]);
 
 		const filter_bits = [
 			`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`,
 		];
-		if (this.supplier_field.get_value()) filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
-		if (this.warehouse_field.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
-		if (this.status_field.get_value()) filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
-		if (this.reason_field.get_value()) filter_bits.push(`${__("Reason")}: ${this.reason_field.get_value()}`);
+		if (this.supplier_field.get_value())
+			filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
+		if (this.warehouse_field.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.warehouse_field.get_value()}`);
+		if (this.status_field.get_value())
+			filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
+		if (this.reason_field.get_value())
+			filter_bits.push(`${__("Reason")}: ${this.reason_field.get_value()}`);
 
 		return {
 			title: __("Purchase Return Summary"),

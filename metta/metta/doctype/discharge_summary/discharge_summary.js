@@ -4,7 +4,9 @@
 frappe.ui.form.on("Discharge Summary", {
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Discharge Summary Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Discharge Summary Print")
+			);
 		}
 	},
 });

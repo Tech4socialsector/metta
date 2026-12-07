@@ -57,7 +57,9 @@ def _front_desk(day, flow):
 	if op_visits:
 		seen = set(
 			frappe.get_all(
-				"Doctor Consultation", filters={"patient_consultation": ["in", op_visits]}, pluck="patient_consultation"
+				"Doctor Consultation",
+				filters={"patient_consultation": ["in", op_visits]},
+				pluck="patient_consultation",
 			)
 		)
 	waiting = [v for v in op_visits if v not in seen]

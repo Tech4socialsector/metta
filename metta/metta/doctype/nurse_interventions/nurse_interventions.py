@@ -88,7 +88,11 @@ class NurseInterventions(Document):
 			frappe.publish_realtime("doctor_dashboard_update", user=doctor_user, after_commit=True)
 
 	def update_age(self):
-		dob = frappe.db.get_value("Patient Registration", self.patient_unique_id, "dob") if self.patient_unique_id else None
+		dob = (
+			frappe.db.get_value("Patient Registration", self.patient_unique_id, "dob")
+			if self.patient_unique_id
+			else None
+		)
 		age = calculate_age(dob)
 		self.age = age if age is not None else None
 
@@ -113,7 +117,7 @@ class NurseInterventions(Document):
 
 
 @frappe.whitelist()
-def get_previous_vitals(name):
+def get_previous_vitals(name: str):
 	"""This patient's last completed vitals before this record, for the
 	"Last:" hint beside each field on the Vue vitals form. get_list, so a
 	Doctor still only sees their own patients' readings."""
@@ -127,7 +131,17 @@ def get_previous_vitals(name):
 	rows = frappe.get_list(
 		"Nurse Interventions",
 		filters=filters,
-		fields=["name", "date", "temperature", "pulse", "respiration", "saturation", "blood_pressure_mmhg", "height", "weight"],
+		fields=[
+			"name",
+			"date",
+			"temperature",
+			"pulse",
+			"respiration",
+			"saturation",
+			"blood_pressure_mmhg",
+			"height",
+			"weight",
+		],
 		order_by="date desc",
 		limit_page_length=1,
 	)

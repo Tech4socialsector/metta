@@ -23,7 +23,9 @@ def send_expiry_alerts():
 	# Reuses the Outlet-wise Expiry Report's own query rather than
 	# duplicating it - "still has stock on hand" and "expiry-dated batch"
 	# are exactly what that report already computes.
-	rows = [r for r in get_data() if r["days_to_expiry"] is not None and r["days_to_expiry"] <= ALERT_WINDOW_DAYS]
+	rows = [
+		r for r in get_data() if r["days_to_expiry"] is not None and r["days_to_expiry"] <= ALERT_WINDOW_DAYS
+	]
 	if not rows:
 		return
 

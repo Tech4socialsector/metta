@@ -43,7 +43,9 @@ class StockIndent(Document):
 		warehouse_type = frappe.db.get_value("Warehouse", self.requesting_warehouse, "warehouse_type")
 		if warehouse_type == "Central Store":
 			frappe.throw(
-				_("Central Store cannot be the Requesting Warehouse - it fulfils indents, it doesn't raise them."),
+				_(
+					"Central Store cannot be the Requesting Warehouse - it fulfils indents, it doesn't raise them."
+				),
 				title=_("Invalid Requesting Warehouse"),
 			)
 
@@ -89,7 +91,9 @@ def get_indent_row_stock(item, requesting_warehouse=None):
 	at_requesting = 0
 	if requesting_warehouse:
 		at_requesting = flt(
-			frappe.db.get_value("Stock Balance", {"item": item, "warehouse": requesting_warehouse}, "actual_qty")
+			frappe.db.get_value(
+				"Stock Balance", {"item": item, "warehouse": requesting_warehouse}, "actual_qty"
+			)
 		)
 	central = frappe.get_all("Warehouse", filters={"warehouse_type": "Central Store"}, pluck="name")
 	usable = 0
@@ -133,7 +137,7 @@ def get_indent_row_details(item, warehouse=None):
 
 
 @frappe.whitelist()
-def search_items_for_indent(warehouse=None, search_term=""):
+def search_items_for_indent(warehouse: str | None = None, search_term: str = ""):
 	# Services aren't stocked or indentable - only physical items can be
 	# requested from a warehouse.
 	frappe.has_permission("Stock Indent", "read", throw=True)
@@ -152,9 +156,12 @@ def search_items_for_indent(warehouse=None, search_term=""):
 	for it in items:
 		avail_qty = 0
 		if warehouse:
-			avail_qty = frappe.db.get_value(
-				"Stock Balance", {"item": it.item_code, "warehouse": warehouse}, "actual_qty"
-			) or 0
+			avail_qty = (
+				frappe.db.get_value(
+					"Stock Balance", {"item": it.item_code, "warehouse": warehouse}, "actual_qty"
+				)
+				or 0
+			)
 		result.append(
 			{
 				"item_code": it.item_code,

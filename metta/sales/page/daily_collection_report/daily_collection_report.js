@@ -206,7 +206,9 @@ class DailyCollectionReport {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => {
 					// set_value() is async (it goes through Frappe's own
@@ -217,19 +219,30 @@ class DailyCollectionReport {
 					fn().then(() => this.generate());
 				});
 
-		btn(__("Today"), () => this.set_range(frappe.datetime.get_today(), frappe.datetime.get_today()));
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("Today"), () =>
+			this.set_range(frappe.datetime.get_today(), frappe.datetime.get_today())
+		);
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range(from_date, to_date) {
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.stats_row = $(`<div class="dcr-stats-row"></div>`).appendTo(this.page.body);
 		this.hint_area = $(`<div></div>`).appendTo(this.page.body);
-		this.hint_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.hint_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 		this.grid_area = $(`<div class="dcr-grid"></div>`).appendTo(this.page.body);
 	}
 
@@ -252,7 +265,9 @@ class DailyCollectionReport {
 				const rows = (r.message || []).map((v) => ({
 					doctype: v.doctype,
 					name: v.docname,
-					detail: `${v.detail || ""} - ${v.registration_category}${v.department_name ? " - " + v.department_name : ""}`,
+					detail: `${v.detail || ""} - ${v.registration_category}${
+						v.department_name ? " - " + v.department_name : ""
+					}`,
 					amount: null,
 				}));
 				this.show_docs_dialog(__("Patients Visited"), rows);
@@ -267,14 +282,19 @@ class DailyCollectionReport {
 	// shows it exactly the same way.
 	show_docs_dialog(title, docs) {
 		if (!docs || !docs.length) {
-			frappe.show_alert({ message: __("No underlying records found for this."), indicator: "orange" });
+			frappe.show_alert({
+				message: __("No underlying records found for this."),
+				indicator: "orange",
+			});
 			return;
 		}
 		const rows = docs
 			.map(
 				(d) => `
 				<tr>
-					<td><a href="/app/${frappe.router.slug(d.doctype)}/${encodeURIComponent(d.name)}" target="_blank">${frappe.utils.escape_html(d.name)}</a></td>
+					<td><a href="/app/${frappe.router.slug(d.doctype)}/${encodeURIComponent(
+					d.name
+				)}" target="_blank">${frappe.utils.escape_html(d.name)}</a></td>
 					<td>${frappe.utils.escape_html(d.detail || "")}</td>
 					<td class="text-right">${d.amount != null ? format_currency(d.amount) : ""}</td>
 				</tr>`
@@ -291,7 +311,9 @@ class DailyCollectionReport {
 					options: `
 						<div class="dcr-docs-dialog table-wrapper" style="max-height: 60vh; overflow-y: auto;">
 							<table class="table table-bordered dcr-table">
-								<thead><tr><th>${__("Document")}</th><th>${__("Detail")}</th><th class="text-right">${__("Amount")}</th></tr></thead>
+								<thead><tr><th>${__("Document")}</th><th>${__("Detail")}</th><th class="text-right">${__(
+						"Amount"
+					)}</th></tr></thead>
 								<tbody>${rows}</tbody>
 							</table>
 						</div>
@@ -338,7 +360,10 @@ class DailyCollectionReport {
 		const total_row = rows.length ? rows[rows.length - 1] : null;
 		const detail_rows = total_row ? rows.slice(0, -1) : [];
 		const advances = data.advances || { rows: [], total: { op_amount: 0, ip_amount: 0 } };
-		const item_type_collection = data.item_type_collection || { rows: [], total: { op_amount: 0, ip_amount: 0 } };
+		const item_type_collection = data.item_type_collection || {
+			rows: [],
+			total: { op_amount: 0, ip_amount: 0 },
+		};
 
 		// Order here is the visual order on the page - get_area() places each
 		// box the first time its key is requested, so this sequence IS the
@@ -349,16 +374,63 @@ class DailyCollectionReport {
 		// bottom on any re-render regardless of where this call sits.
 		this.render_table(detail_rows, total_row);
 		this.render_op_ip_section("advances_area", __("Advances"), advances, __("Particulars"));
-		this.render_op_ip_section("ip_adjusted_area", __("IP Adjusted"), data.ip_adjusted, __("Particulars"));
-		this.render_op_ip_section("credit_bills_area", __("Credit Bills"), data.credit_bills, __("Particulars"), true);
+		this.render_op_ip_section(
+			"ip_adjusted_area",
+			__("IP Adjusted"),
+			data.ip_adjusted,
+			__("Particulars")
+		);
+		this.render_op_ip_section(
+			"credit_bills_area",
+			__("Credit Bills"),
+			data.credit_bills,
+			__("Particulars"),
+			true
+		);
 		this.render_user_wise_charity(data.user_wise_charity || { categories: [], rows: [] });
-		this.render_op_ip_section("sales_return_cash_area", __("Sales Return - Cash"), data.sales_return_cash, __("Particulars"));
-		this.render_op_ip_section("sales_return_credit_area", __("Sales Return - Credit"), data.sales_return_credit, __("Particulars"));
-		this.render_op_ip_section("charity_summary_area", __("Charity - Summary"), data.charity && data.charity.summary, __("Particulars"));
-		this.render_op_ip_section("item_type_area", __("Item Type Collection"), item_type_collection, __("Particulars"));
-		this.render_tax_section("tax_bills_area", __("Tax - Details - Bills"), data.tax_bills, true);
-		this.render_tax_section("tax_returns_area", __("Tax - Details - Returns"), data.tax_returns, true);
-		this.render_op_ip_section("local_group_wise_area", __("Local Group Wise Details"), data.local_group_wise, __("Particulars"), true);
+		this.render_op_ip_section(
+			"sales_return_cash_area",
+			__("Sales Return - Cash"),
+			data.sales_return_cash,
+			__("Particulars")
+		);
+		this.render_op_ip_section(
+			"sales_return_credit_area",
+			__("Sales Return - Credit"),
+			data.sales_return_credit,
+			__("Particulars")
+		);
+		this.render_op_ip_section(
+			"charity_summary_area",
+			__("Charity - Summary"),
+			data.charity && data.charity.summary,
+			__("Particulars")
+		);
+		this.render_op_ip_section(
+			"item_type_area",
+			__("Item Type Collection"),
+			item_type_collection,
+			__("Particulars")
+		);
+		this.render_tax_section(
+			"tax_bills_area",
+			__("Tax - Details - Bills"),
+			data.tax_bills,
+			true
+		);
+		this.render_tax_section(
+			"tax_returns_area",
+			__("Tax - Details - Returns"),
+			data.tax_returns,
+			true
+		);
+		this.render_op_ip_section(
+			"local_group_wise_area",
+			__("Local Group Wise Details"),
+			data.local_group_wise,
+			__("Particulars"),
+			true
+		);
 		this.render_charity_details(data.charity && data.charity.details);
 		this.balance_grid();
 	}
@@ -390,7 +462,9 @@ class DailyCollectionReport {
 
 	get_area(key, wide) {
 		if (!this[key]) {
-			this[key] = $(`<div class="dcr-box${wide ? " dcr-wide" : " dcr-cell"}"></div>`).appendTo(this.grid_area);
+			this[key] = $(
+				`<div class="dcr-box${wide ? " dcr-wide" : " dcr-cell"}"></div>`
+			).appendTo(this.grid_area);
 		}
 		return this[key];
 	}
@@ -399,14 +473,18 @@ class DailyCollectionReport {
 		const $target = this.get_area(area_key, wide);
 		const rows = (data && data.rows) || [];
 		const total = (data && data.total) || { op_amount: 0, ip_amount: 0 };
-		const header = `<tr><th>${__("Sl No")}</th><th>${label_header}</th><th>${__("OP Amount")}</th><th>${__("IP Amount")}</th></tr>`;
+		const header = `<tr><th>${__("Sl No")}</th><th>${label_header}</th><th>${__(
+			"OP Amount"
+		)}</th><th>${__("IP Amount")}</th></tr>`;
 		if (!rows.length) {
 			$target.html(`
 				<div class="dcr-box-title">${heading}</div>
 				<div class="table-wrapper">
 					<table class="table table-hover dcr-table">
 						<thead>${header}</thead>
-						<tbody><tr><td colspan="4" class="text-muted text-center">${__("No data for this period.")}</td></tr></tbody>
+						<tbody><tr><td colspan="4" class="text-muted text-center">${__(
+							"No data for this period."
+						)}</td></tr></tbody>
 					</table>
 				</div>
 			`);
@@ -479,13 +557,17 @@ class DailyCollectionReport {
 					<td class="text-center">${format_currency(d.total.op_amount)}</td>
 					<td class="text-center">${format_currency(d.total.ip_amount)}</td>
 				</tr>`;
-			const box_title = `${__("Charity - Details")} - ${frappe.utils.escape_html(d.category)}`;
+			const box_title = `${__("Charity - Details")} - ${frappe.utils.escape_html(
+				d.category
+			)}`;
 			const $box = $(`
 				<div class="dcr-box dcr-cell">
 					<div class="dcr-box-title">${box_title}</div>
 					<div class="table-wrapper">
 						<table class="table table-hover dcr-table">
-							<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th><th>${__("OP Amount")}</th><th>${__("IP Amount")}</th></tr></thead>
+							<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th><th>${__("OP Amount")}</th><th>${__(
+				"IP Amount"
+			)}</th></tr></thead>
 							<tbody>${d.rows.map((r, i) => row_html(r, i + 1)).join("")}${total_html}</tbody>
 						</table>
 					</div>
@@ -504,15 +586,21 @@ class DailyCollectionReport {
 		const $target = this.get_area(area_key, true);
 		const rows = (data && data.rows) || [];
 		const total = (data && data.total) || {};
-		const extra_header = with_op_ip ? `<th>${__("OP Amount")}</th><th>${__("IP Amount")}</th>` : "";
+		const extra_header = with_op_ip
+			? `<th>${__("OP Amount")}</th><th>${__("IP Amount")}</th>`
+			: "";
 		if (!rows.length) {
 			const colspan = with_op_ip ? 6 : 4;
 			$target.html(`
 				<div class="dcr-box-title">${heading}</div>
 				<div class="table-wrapper">
 					<table class="table table-hover dcr-table">
-						<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th>${extra_header}<th>${__("Amount")}</th><th>${__("Tax Amount")}</th></tr></thead>
-						<tbody><tr><td colspan="${colspan}" class="text-muted text-center">${__("No data for this period.")}</td></tr></tbody>
+						<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th>${extra_header}<th>${__(
+				"Amount"
+			)}</th><th>${__("Tax Amount")}</th></tr></thead>
+						<tbody><tr><td colspan="${colspan}" class="text-muted text-center">${__(
+				"No data for this period."
+			)}</td></tr></tbody>
 					</table>
 				</div>
 			`);
@@ -520,7 +608,9 @@ class DailyCollectionReport {
 		}
 		const extra_cells = (r) =>
 			with_op_ip
-				? `<td class="text-center">${format_currency(r.op_amount)}</td><td class="text-center">${format_currency(r.ip_amount)}</td>`
+				? `<td class="text-center">${format_currency(
+						r.op_amount
+				  )}</td><td class="text-center">${format_currency(r.ip_amount)}</td>`
 				: "";
 		const clickable = (r) => (r.docs && r.docs.length ? "dcr-clickable" : "");
 		const row_html = (r, sl) => `
@@ -535,7 +625,13 @@ class DailyCollectionReport {
 			<tr class="dcr-total">
 				<td></td>
 				<td>${__("Total")}</td>
-				${with_op_ip ? `<td class="text-center">${format_currency(total.op_amount)}</td><td class="text-center">${format_currency(total.ip_amount)}</td>` : ""}
+				${
+					with_op_ip
+						? `<td class="text-center">${format_currency(
+								total.op_amount
+						  )}</td><td class="text-center">${format_currency(total.ip_amount)}</td>`
+						: ""
+				}
 				<td class="text-center">${format_currency(total.amount)}</td>
 				<td class="text-center">${format_currency(total.tax_amount)}</td>
 			</tr>`;
@@ -543,7 +639,9 @@ class DailyCollectionReport {
 			<div class="dcr-box-title">${heading}</div>
 			<div class="table-wrapper">
 				<table class="table table-hover dcr-table">
-					<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th>${extra_header}<th>${__("Amount")}</th><th>${__("Tax Amount")}</th></tr></thead>
+					<thead><tr><th>${__("Sl No")}</th><th>${__("Particulars")}</th>${extra_header}<th>${__(
+			"Amount"
+		)}</th><th>${__("Tax Amount")}</th></tr></thead>
 					<tbody>${rows.map((r, i) => row_html(r, i + 1)).join("")}${total_html}</tbody>
 				</table>
 			</div>
@@ -590,7 +688,9 @@ class DailyCollectionReport {
 				<div class="table-wrapper">
 					<table class="table table-hover dcr-table">
 						<thead><tr>${header}</tr></thead>
-						<tbody><tr><td colspan="${money_fields.length + 2}" class="text-muted text-center">${__("No collections found for this period.")}</td></tr></tbody>
+						<tbody><tr><td colspan="${money_fields.length + 2}" class="text-muted text-center">${__(
+				"No collections found for this period."
+			)}</td></tr></tbody>
 					</table>
 				</div>
 			`);
@@ -604,7 +704,9 @@ class DailyCollectionReport {
 				${money_fields
 					.map(
 						(f) =>
-							`<td class="text-center ${row.owner ? "dcr-clickable" : ""}" data-owner="${
+							`<td class="text-center ${
+								row.owner ? "dcr-clickable" : ""
+							}" data-owner="${
 								row.owner ? frappe.utils.escape_html(row.owner) : ""
 							}">${format_currency(row[f])}</td>`
 					)
@@ -613,7 +715,9 @@ class DailyCollectionReport {
 
 		const body = detail_rows.map((row, i) => row_html(row, i + 1)).join("");
 		const total_html = total_row
-			? `<tr class="dcr-total">${row_html(total_row, null).replace("<tr>", "").replace("</tr>", "")}</tr>`
+			? `<tr class="dcr-total">${row_html(total_row, null)
+					.replace("<tr>", "")
+					.replace("</tr>", "")}</tr>`
 			: "";
 
 		$target.html(`
@@ -659,14 +763,18 @@ class DailyCollectionReport {
 		const $target = this.get_area("user_wise_charity_area", true);
 		const rows = data.rows || [];
 		const categories = data.categories || [];
-		const header = ["Sl No", "User Name", ...categories].map((h) => `<th>${frappe.utils.escape_html(h)}</th>`).join("");
+		const header = ["Sl No", "User Name", ...categories]
+			.map((h) => `<th>${frappe.utils.escape_html(h)}</th>`)
+			.join("");
 		if (!rows.length || !categories.length) {
 			$target.html(`
 				<div class="dcr-box-title">${__("User Wise Charity Details")}</div>
 				<div class="table-wrapper">
 					<table class="table table-hover dcr-table">
 						<thead><tr>${header}</tr></thead>
-						<tbody><tr><td colspan="${categories.length + 2}" class="text-muted text-center">${__("No data for this period.")}</td></tr></tbody>
+						<tbody><tr><td colspan="${categories.length + 2}" class="text-muted text-center">${__(
+				"No data for this period."
+			)}</td></tr></tbody>
 					</table>
 				</div>
 			`);
@@ -678,13 +786,17 @@ class DailyCollectionReport {
 				<td class="text-center">${sl != null ? sl : ""}</td>
 				<td>${frappe.utils.escape_html(row.user_name || "")}</td>
 				${categories
-				.map(
-					(c) =>
-						`<td class="text-center ${row.owner && row[c] ? "dcr-clickable" : ""}" data-owner="${
-							row.owner ? frappe.utils.escape_html(row.owner) : ""
-						}" data-category="${frappe.utils.escape_html(c)}">${format_currency(row[c] || 0)}</td>`
-				)
-				.join("")}
+					.map(
+						(c) =>
+							`<td class="text-center ${
+								row.owner && row[c] ? "dcr-clickable" : ""
+							}" data-owner="${
+								row.owner ? frappe.utils.escape_html(row.owner) : ""
+							}" data-category="${frappe.utils.escape_html(c)}">${format_currency(
+								row[c] || 0
+							)}</td>`
+					)
+					.join("")}
 			</tr>`;
 
 		// Last row is the "Total" row the server already computed - same
@@ -692,7 +804,9 @@ class DailyCollectionReport {
 		const detail_rows = rows.slice(0, -1);
 		const total_row = rows[rows.length - 1];
 		const body = detail_rows.map((row, i) => row_html(row, i + 1)).join("");
-		const total_html = `<tr class="dcr-total">${row_html(total_row, null).replace("<tr>", "").replace("</tr>", "")}</tr>`;
+		const total_html = `<tr class="dcr-total">${row_html(total_row, null)
+			.replace("<tr>", "")
+			.replace("</tr>", "")}</tr>`;
 
 		$target.html(`
 			<div class="dcr-box-title">${__("User Wise Charity Details")}</div>
@@ -737,11 +851,31 @@ class DailyCollectionReport {
 			this.user_wise_details_section(),
 			this.user_wise_charity_section(),
 			this.op_ip_export_section(__("Advances"), data.advances, __("Particulars")),
-			this.op_ip_export_section(__("Item Type Collection"), data.item_type_collection, __("Particulars")),
-			this.op_ip_export_section(__("Local Group Wise Details"), data.local_group_wise, __("Particulars")),
-			this.op_ip_export_section(__("Sales Return - Cash"), data.sales_return_cash, __("Particulars")),
-			this.op_ip_export_section(__("Sales Return - Credit"), data.sales_return_credit, __("Particulars")),
-			this.op_ip_export_section(__("Charity - Summary"), data.charity && data.charity.summary, __("Particulars")),
+			this.op_ip_export_section(
+				__("Item Type Collection"),
+				data.item_type_collection,
+				__("Particulars")
+			),
+			this.op_ip_export_section(
+				__("Local Group Wise Details"),
+				data.local_group_wise,
+				__("Particulars")
+			),
+			this.op_ip_export_section(
+				__("Sales Return - Cash"),
+				data.sales_return_cash,
+				__("Particulars")
+			),
+			this.op_ip_export_section(
+				__("Sales Return - Credit"),
+				data.sales_return_credit,
+				__("Particulars")
+			),
+			this.op_ip_export_section(
+				__("Charity - Summary"),
+				data.charity && data.charity.summary,
+				__("Particulars")
+			),
 			...this.charity_details_export_sections(data.charity && data.charity.details),
 			this.op_ip_export_section(__("IP Adjusted"), data.ip_adjusted, __("Particulars")),
 			this.op_ip_export_section(__("Credit Bills"), data.credit_bills, __("Particulars")),
@@ -796,7 +930,11 @@ class DailyCollectionReport {
 		// exported as-is rather than recomputed a second time.
 		const data = rows.map((row, i) => {
 			const is_total = i === rows.length - 1;
-			return [is_total ? "" : i + 1, row.user_name || "", ...money_fields.map((f) => format_currency(row[f]))];
+			return [
+				is_total ? "" : i + 1,
+				row.user_name || "",
+				...money_fields.map((f) => format_currency(row[f])),
+			];
 		});
 
 		return { heading: __("User Wise Details"), columns, rows: data };
@@ -811,7 +949,11 @@ class DailyCollectionReport {
 		const columns = ["Sl No", "User Name", ...categories].map((c) => __(c));
 		const out_rows = rows.map((row, i) => {
 			const is_total = i === rows.length - 1;
-			return [is_total ? "" : i + 1, row.user_name || "", ...categories.map((c) => format_currency(row[c] || 0))];
+			return [
+				is_total ? "" : i + 1,
+				row.user_name || "",
+				...categories.map((c) => format_currency(row[c] || 0)),
+			];
 		});
 
 		return { heading: __("User Wise Charity Details"), columns, rows: out_rows };
@@ -822,8 +964,18 @@ class DailyCollectionReport {
 		if (!rows.length) return null;
 		const total = data.total || { op_amount: 0, ip_amount: 0 };
 		const columns = [__("Sl No"), label_header, __("OP Amount"), __("IP Amount")];
-		const out_rows = rows.map((r, i) => [i + 1, r.label || "", format_currency(r.op_amount), format_currency(r.ip_amount)]);
-		out_rows.push(["", __("Total"), format_currency(total.op_amount), format_currency(total.ip_amount)]);
+		const out_rows = rows.map((r, i) => [
+			i + 1,
+			r.label || "",
+			format_currency(r.op_amount),
+			format_currency(r.ip_amount),
+		]);
+		out_rows.push([
+			"",
+			__("Total"),
+			format_currency(total.op_amount),
+			format_currency(total.ip_amount),
+		]);
 		return { heading, columns, rows: out_rows };
 	}
 
@@ -831,8 +983,18 @@ class DailyCollectionReport {
 		if (!details || !details.length) return [];
 		return details.map((d) => {
 			const columns = [__("Sl No"), __("Particulars"), __("OP Amount"), __("IP Amount")];
-			const rows = d.rows.map((r, i) => [i + 1, r.label || "", format_currency(r.op_amount), format_currency(r.ip_amount)]);
-			rows.push(["", __("Total"), format_currency(d.total.op_amount), format_currency(d.total.ip_amount)]);
+			const rows = d.rows.map((r, i) => [
+				i + 1,
+				r.label || "",
+				format_currency(r.op_amount),
+				format_currency(r.ip_amount),
+			]);
+			rows.push([
+				"",
+				__("Total"),
+				format_currency(d.total.op_amount),
+				format_currency(d.total.ip_amount),
+			]);
 			return { heading: `${__("Charity - Details")} - ${d.category}`, columns, rows };
 		});
 	}
@@ -852,7 +1014,8 @@ class DailyCollectionReport {
 			return row;
 		});
 		const total_row = ["", __("Total")];
-		if (with_op_ip) total_row.push(format_currency(total.op_amount), format_currency(total.ip_amount));
+		if (with_op_ip)
+			total_row.push(format_currency(total.op_amount), format_currency(total.ip_amount));
 		total_row.push(format_currency(total.amount), format_currency(total.tax_amount));
 		out_rows.push(total_row);
 

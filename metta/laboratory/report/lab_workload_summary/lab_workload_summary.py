@@ -18,11 +18,19 @@ def execute(filters=None):
 
 def get_columns(group_by):
 	cols = [{"label": _(group_by), "fieldname": "group", "fieldtype": "Data", "width": 180}]
-	cols += [{"label": _(s), "fieldname": frappe.scrub(s), "fieldtype": "Int", "width": 110} for s in STATUSES]
+	cols += [
+		{"label": _(s), "fieldname": frappe.scrub(s), "fieldtype": "Int", "width": 110} for s in STATUSES
+	]
 	cols += [
 		{"label": _("Total"), "fieldname": "total", "fieldtype": "Int", "width": 80},
 		{"label": _("Late"), "fieldname": "late", "fieldtype": "Int", "width": 70},
-		{"label": _("Avg TAT (Hours)"), "fieldname": "avg_tat", "fieldtype": "Float", "precision": 1, "width": 120},
+		{
+			"label": _("Avg TAT (Hours)"),
+			"fieldname": "avg_tat",
+			"fieldtype": "Float",
+			"precision": 1,
+			"width": 120,
+		},
 		{"label": _("Income"), "fieldname": "income", "fieldtype": "Currency", "width": 120},
 	]
 	return cols
@@ -38,9 +46,18 @@ def get_data(filters, group_by):
 	sample_type_of = {}
 	if group_by == "Sample Type":
 		samples = {r.lab_sample for r in rows if r.lab_sample}
-		sample_type_of = dict(
-			frappe.get_all("Lab Sample", filters={"name": ["in", list(samples)]}, fields=["name", "sample_type"], as_list=True)
-		) if samples else {}
+		sample_type_of = (
+			dict(
+				frappe.get_all(
+					"Lab Sample",
+					filters={"name": ["in", list(samples)]},
+					fields=["name", "sample_type"],
+					as_list=True,
+				)
+			)
+			if samples
+			else {}
+		)
 
 	income_of = test_income([r.name for r in rows])
 
@@ -81,7 +98,11 @@ def test_income(test_names):
 	amounts = {}
 	for row in frappe.get_all(
 		"Sales Bill Item",
-		filters={"parenttype": "Billing", "parentfield": "service_items", "parent": ["in", list({t.billing for t in tests})]},
+		filters={
+			"parenttype": "Billing",
+			"parentfield": "service_items",
+			"parent": ["in", list({t.billing for t in tests})],
+		},
 		fields=["parent", "item", "net_amount", "amount"],
 	):
 		amounts.setdefault((row.parent, row.item), flt(row.net_amount or row.amount))

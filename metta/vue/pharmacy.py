@@ -70,10 +70,12 @@ def search_bills(query=None, limit=20):
 
 
 @frappe.whitelist()
-def get_bill(name):
+def get_bill(name: str):
 	"""One submitted bill's header plus its pharmacy rows, with batch expiry."""
 	_check_read()
-	rows = frappe.get_list("Billing", filters={"name": name, "docstatus": 1}, fields=BILL_FIELDS, limit_page_length=1)
+	rows = frappe.get_list(
+		"Billing", filters={"name": name, "docstatus": 1}, fields=BILL_FIELDS, limit_page_length=1
+	)
 	if not rows:
 		return None
 	bill = rows[0]
@@ -94,7 +96,11 @@ def get_bill(name):
 	# the pharmacist can check the strip in hand against it.
 	batches = {i.batch_no for i in items if i.batch_no}
 	expiry = (
-		dict(frappe.get_all("Batch", filters={"name": ["in", list(batches)]}, fields=["name", "expiry_date"], as_list=True))
+		dict(
+			frappe.get_all(
+				"Batch", filters={"name": ["in", list(batches)]}, fields=["name", "expiry_date"], as_list=True
+			)
+		)
 		if batches
 		else {}
 	)

@@ -13,7 +13,7 @@ from frappe.utils import get_datetime, getdate, now_datetime, nowdate, time_diff
 
 
 @frappe.whitelist()
-def get_billing_queue(date=None):
+def get_billing_queue(date: str | None = None):
 	"""Consultations on `date` (default today) whose medicines or tests are not paid yet, oldest first."""
 	if not frappe.has_permission("Billing", "read"):
 		frappe.throw(_("Not permitted to read Billing"), frappe.PermissionError)
@@ -24,7 +24,14 @@ def get_billing_queue(date=None):
 	consultations = frappe.db.get_all(
 		"Doctor Consultation",
 		filters={"consultation_datetime": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]},
-		fields=["name", "patient_consultation", "patient_name", "doctor", "consultation_datetime", "creation"],
+		fields=[
+			"name",
+			"patient_consultation",
+			"patient_name",
+			"doctor",
+			"consultation_datetime",
+			"creation",
+		],
 		order_by="consultation_datetime asc",
 	)
 	if not consultations:
@@ -33,7 +40,9 @@ def get_billing_queue(date=None):
 
 	medicines = {}
 	for row in frappe.db.get_all(
-		"Prescription Item", filters={"parenttype": "Doctor Consultation", "parent": ["in", names]}, fields=["parent"]
+		"Prescription Item",
+		filters={"parenttype": "Doctor Consultation", "parent": ["in", names]},
+		fields=["parent"],
 	):
 		medicines[row.parent] = medicines.get(row.parent, 0) + 1
 
@@ -74,7 +83,12 @@ def get_billing_queue(date=None):
 		v.name: v
 		for v in frappe.db.get_all(
 			"Patient Visit",
-			filters={"name": ["in", list({c.patient_consultation for c in consultations if c.patient_consultation})]},
+			filters={
+				"name": [
+					"in",
+					list({c.patient_consultation for c in consultations if c.patient_consultation}),
+				]
+			},
 			fields=["name", "uhin_id", "registration_category", "ward", "bed_no", "room", "room_bed_no"],
 		)
 	}

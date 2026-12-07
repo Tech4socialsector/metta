@@ -60,7 +60,9 @@ function load_stats(page) {
 					</table>
 					</div>`;
 			} else {
-				html += `<div class="text-muted" style="margin:10px 0;">${__("No patients registered yet today.")}</div>`;
+				html += `<div class="text-muted" style="margin:10px 0;">${__(
+					"No patients registered yet today."
+				)}</div>`;
 			}
 
 			$wrapper.html(html);

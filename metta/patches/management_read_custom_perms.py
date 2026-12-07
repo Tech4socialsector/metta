@@ -25,7 +25,9 @@ DOCTYPES = (
 
 def execute():
 	if not frappe.db.exists("Role", "Management"):
-		frappe.get_doc({"doctype": "Role", "role_name": "Management", "desk_access": 1}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Role", "role_name": "Management", "desk_access": 1}).insert(
+			ignore_permissions=True
+		)
 
 	for doctype in DOCTYPES:
 		if not frappe.db.exists("Custom DocPerm", {"parent": doctype}):

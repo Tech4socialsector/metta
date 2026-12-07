@@ -29,9 +29,9 @@ class DischargeBill(Document):
 		)
 		if drafts:
 			frappe.throw(
-				_("Submit or delete these draft bills for this admission before submitting the Discharge Bill: {0}").format(
-					", ".join(drafts)
-				),
+				_(
+					"Submit or delete these draft bills for this admission before submitting the Discharge Bill: {0}"
+				).format(", ".join(drafts)),
 				title=_("Draft Bills Pending"),
 			)
 
@@ -88,7 +88,9 @@ def validate_ip_discharged(ip_id):
 	)
 	if not visit or visit.registration_category != "IP" or visit.admission_status != "Discharged":
 		frappe.throw(
-			_("Discharge Bill can only be created for an IP admission that has already been marked Discharged."),
+			_(
+				"Discharge Bill can only be created for an IP admission that has already been marked Discharged."
+			),
 			title=_("Not Discharged Yet"),
 		)
 
@@ -201,9 +203,9 @@ def billing_not_completed_message(status):
 		return _(
 			"Billing has not submitted a Discharge Bill for this admission yet. The Discharge Summary can be written once the Discharge Bill is submitted and fully paid."
 		)
-	return _("{0} is still due on Discharge Bill {1}. The Discharge Summary can be written once it is fully paid.").format(
-		frappe.format(status["balance_due"], {"fieldtype": "Currency"}), status["discharge_bill"]
-	)
+	return _(
+		"{0} is still due on Discharge Bill {1}. The Discharge Summary can be written once it is fully paid."
+	).format(frappe.format(status["balance_due"], {"fieldtype": "Currency"}), status["discharge_bill"])
 
 
 @frappe.whitelist()

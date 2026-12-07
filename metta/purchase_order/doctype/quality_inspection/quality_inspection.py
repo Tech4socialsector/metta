@@ -16,9 +16,7 @@ class QualityInspection(Document):
 		for row in self.items:
 			row.qty_rejected = flt(row.qty_delivered) - flt(row.qty_accepted)
 			if row.qty_rejected < 0:
-				frappe.throw(
-					_("Row #{0}: Qty Accepted cannot be more than Qty Delivered.").format(row.idx)
-				)
+				frappe.throw(_("Row #{0}: Qty Accepted cannot be more than Qty Delivered.").format(row.idx))
 			if row.qty_rejected > 0 and not row.rejection_reason:
 				frappe.throw(
 					_("Row #{0}: Rejection Reason is mandatory when Qty Rejected is greater than 0.").format(
@@ -52,7 +50,13 @@ class QualityInspection(Document):
 					and item = %(item)s and batch_no = %(batch)s
 					and (%(value)s != '' or quality_inspection = %(me)s)
 				""",
-				{"value": value, "pr": self.purchase_receipt, "item": row.item, "batch": row.batch_no, "me": self.name},
+				{
+					"value": value,
+					"pr": self.purchase_receipt,
+					"item": row.item,
+					"batch": row.batch_no,
+					"me": self.name,
+				},
 			)
 
 	def on_trash(self):

@@ -5,7 +5,6 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-
 RANGE_PAIRS = (
 	("male_low", "male_high", "Male"),
 	("female_low", "female_high", "Female"),
@@ -34,7 +33,9 @@ class LabTestTemplate(Document):
 			return
 
 		if not self.parameters:
-			frappe.throw(_("Add at least one row in Parameters for result type {0}.").format(self.result_type))
+			frappe.throw(
+				_("Add at least one row in Parameters for result type {0}.").format(self.result_type)
+			)
 
 		if self.result_type == "Single value" and len(self.parameters) > 1:
 			frappe.throw(_("Result type Single value can have only one parameter row."))
@@ -48,7 +49,9 @@ class LabTestTemplate(Document):
 		]
 		if no_range:
 			frappe.msgprint(
-				_("No range set for {0}. Their results will not show Normal, High or Low.").format(", ".join(no_range)),
+				_("No range set for {0}. Their results will not show Normal, High or Low.").format(
+					", ".join(no_range)
+				),
 				indicator="orange",
 				alert=True,
 			)
@@ -57,7 +60,9 @@ class LabTestTemplate(Document):
 		for row in self.parameters:
 			key = (row.parameter or "").strip().lower()
 			if key in seen:
-				frappe.throw(_("Row {0}: parameter {1} is repeated.").format(row.idx, frappe.bold(row.parameter)))
+				frappe.throw(
+					_("Row {0}: parameter {1} is repeated.").format(row.idx, frappe.bold(row.parameter))
+				)
 			seen.add(key)
 
 			if row.value_type != "Number":

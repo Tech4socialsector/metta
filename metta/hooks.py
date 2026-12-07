@@ -116,7 +116,7 @@ fixtures = [
 				[
 					"Front Desk",
 					"Nurse",
-																																																																																							"Pharmacy Staff",
+					"Pharmacy Staff",
 					"Billing Staff",
 					"Store Staff",
 					"Warehouse Staffs",
@@ -159,7 +159,7 @@ fixtures = [
 # workspace is built via the Desk UI directly - migrate never generates them, so
 # they have to be shared explicitly. Their own orphan-cleanup only targets
 # standard=1 records, and ours are standard=0, so fixture export is safe here.
- 
+
 # Apps
 # ------------------
 
@@ -445,4 +445,3 @@ scheduler_events = {
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-

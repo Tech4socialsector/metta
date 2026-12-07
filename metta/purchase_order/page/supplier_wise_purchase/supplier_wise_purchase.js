@@ -213,7 +213,12 @@ class SupplierWisePurchase {
 			label: __("To Date (dd/mm/yyyy)"),
 			fieldtype: "Date",
 		});
-		this.supplier_field = field({ fieldname: "supplier", label: __("Supplier"), fieldtype: "Link", options: "Supplier" });
+		this.supplier_field = field({
+			fieldname: "supplier",
+			label: __("Supplier"),
+			fieldtype: "Link",
+			options: "Supplier",
+		});
 		this.status_field = field({
 			fieldname: "status",
 			label: __("Status"),
@@ -230,13 +235,19 @@ class SupplierWisePurchase {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
 		btn(__("Today"), () => this.set_range_today());
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range_today() {
@@ -248,12 +259,17 @@ class SupplierWisePurchase {
 		// set_value() is async (goes through frappe.run_serially) - callers
 		// must wait on this before triggering Generate, or it can briefly
 		// re-query with the fields' old (still empty) value.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="swp-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
 	}
 
 	generate() {
@@ -353,7 +369,9 @@ class SupplierWisePurchase {
 		`);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -378,7 +396,9 @@ class SupplierWisePurchase {
 			.map((g) => {
 				const supplier_slug = `sup-${slugify(g.supplier)}`;
 				const po_count = g.pos.size;
-				const pct_received = g.total_qty_ordered ? (100 * g.total_qty_received) / g.total_qty_ordered : 0;
+				const pct_received = g.total_qty_ordered
+					? (100 * g.total_qty_received) / g.total_qty_ordered
+					: 0;
 				const status = billing_status(g.total_ordered_amount, g.total_billed_amount);
 				const indicator = BILLING_STATUS_INDICATOR[status];
 
@@ -387,7 +407,9 @@ class SupplierWisePurchase {
 					<td class="swp-toggle" data-target="${supplier_slug}">▶</td>
 					<td colspan="4">
 						<strong>${frappe.utils.escape_html(g.supplier || "")}</strong>
-						&nbsp; <span class="indicator-pill gray"><span>${po_count} ${po_count === 1 ? __("PO") : __("POs")}</span></span>
+						&nbsp; <span class="indicator-pill gray"><span>${po_count} ${
+					po_count === 1 ? __("PO") : __("POs")
+				}</span></span>
 					</td>
 					<td class="text-center">${g.total_qty_ordered}</td>
 					<td class="text-center">${g.total_qty_received}</td>
@@ -405,8 +427,13 @@ class SupplierWisePurchase {
 				const po_rows = Array.from(g.pos.values())
 					.map((po) => {
 						const po_slug = `po-${slugify(po.purchase_order)}`;
-						const po_pct = po.total_qty_ordered ? (100 * po.total_qty_received) / po.total_qty_ordered : 0;
-						const po_status = billing_status(po.total_ordered_amount, po.total_billed_amount);
+						const po_pct = po.total_qty_ordered
+							? (100 * po.total_qty_received) / po.total_qty_ordered
+							: 0;
+						const po_status = billing_status(
+							po.total_ordered_amount,
+							po.total_billed_amount
+						);
 						const po_indicator = BILLING_STATUS_INDICATOR[po_status];
 						const item_count = po.items.length;
 
@@ -416,7 +443,9 @@ class SupplierWisePurchase {
 							<td><a href="/app/purchase-order/${po.purchase_order}">${po.purchase_order}</a></td>
 							<td>${format_ddmmyy(po.order_date)}</td>
 							<td colspan="2">
-								<span class="indicator-pill gray"><span>${item_count} ${item_count === 1 ? __("item") : __("items")}</span></span>
+								<span class="indicator-pill gray"><span>${item_count} ${
+							item_count === 1 ? __("item") : __("items")
+						}</span></span>
 							</td>
 							<td class="text-center">${po.total_qty_ordered}</td>
 							<td class="text-center">${po.total_qty_received}</td>
@@ -429,8 +458,13 @@ class SupplierWisePurchase {
 
 						const item_rows = po.items
 							.map((row) => {
-								const item_pct = flt(row.qty_ordered) ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
-								const item_status = billing_status(row.ordered_amount, row.billed_amount);
+								const item_pct = flt(row.qty_ordered)
+									? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+									: 0;
+								const item_status = billing_status(
+									row.ordered_amount,
+									row.billed_amount
+								);
 								const item_indicator = BILLING_STATUS_INDICATOR[item_status];
 								return `
 								<tr class="swp-detail-row" data-parent="${po_slug}" style="display: none;">
@@ -536,7 +570,9 @@ class SupplierWisePurchase {
 		].map((c) => __(c));
 
 		const data = rows.map((row) => {
-			const pct_received = flt(row.qty_ordered) ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
+			const pct_received = flt(row.qty_ordered)
+				? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+				: 0;
 			return [
 				row.supplier || "",
 				row.purchase_order || "",
@@ -574,10 +610,16 @@ class SupplierWisePurchase {
 		]);
 
 		const filter_bits = [];
-		if (this.from_date_field.get_value()) filter_bits.push(`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`);
-		if (this.to_date_field.get_value()) filter_bits.push(`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`);
-		if (this.supplier_field.get_value()) filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
-		if (this.status_field.get_value()) filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
+		if (this.from_date_field.get_value())
+			filter_bits.push(
+				`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`
+			);
+		if (this.to_date_field.get_value())
+			filter_bits.push(`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`);
+		if (this.supplier_field.get_value())
+			filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
+		if (this.status_field.get_value())
+			filter_bits.push(`${__("Status")}: ${this.status_field.get_value()}`);
 
 		return {
 			title: __("Supplier Wise Purchase"),

@@ -70,9 +70,15 @@ def _notify_if_reorder_crossed(item, warehouse, old_qty, new_qty):
 	if not recipient_email:
 		return
 
-	item_details = frappe.db.get_value(
-		"Item", item, ["item_name", "unit_of_measure", "rack_location", "standard_purchase_rate"], as_dict=True
-	) or {}
+	item_details = (
+		frappe.db.get_value(
+			"Item",
+			item,
+			["item_name", "unit_of_measure", "rack_location", "standard_purchase_rate"],
+			as_dict=True,
+		)
+		or {}
+	)
 	reorder_qty = flt(reorder_row.reorder_qty)
 	estimated_cost = reorder_qty * flt(item_details.get("standard_purchase_rate"))
 
@@ -119,9 +125,9 @@ def validate_sufficient_stock(item, warehouse, qty_needed):
 	available = flt(stock_balance_doc.actual_qty)
 	if flt(qty_needed) > available:
 		frappe.throw(
-			frappe._(
-				"Not enough stock of {0} in {1}: available {2}, needed {3}."
-			).format(item, warehouse, available, qty_needed)
+			frappe._("Not enough stock of {0} in {1}: available {2}, needed {3}.").format(
+				item, warehouse, available, qty_needed
+			)
 		)
 
 
@@ -155,7 +161,7 @@ def get_available_batches(item, warehouse):
 
 
 @frappe.whitelist()
-def allocate_batches_for_qty(item, warehouse, qty_needed):
+def allocate_batches_for_qty(item: str, warehouse: str, qty_needed: float):
 	# Walks available batches oldest-expiry-first, taking as much as each one
 	# has until qty_needed is covered - this is what lets billing staff just
 	# type an item and a quantity without ever having to know or pick a batch
@@ -184,9 +190,9 @@ def allocate_batches_for_qty(item, warehouse, qty_needed):
 	if remaining > 0:
 		total_available = qty_needed - remaining
 		frappe.throw(
-			frappe._(
-				"Not enough stock of {0} in {1} across any batch: available {2}, needed {3}."
-			).format(item, warehouse, total_available, qty_needed)
+			frappe._("Not enough stock of {0} in {1} across any batch: available {2}, needed {3}.").format(
+				item, warehouse, total_available, qty_needed
+			)
 		)
 
 	return allocations
@@ -208,9 +214,9 @@ def validate_sufficient_batch_stock(item, warehouse, batch_no, qty_needed):
 	)
 	if flt(qty_needed) > available:
 		frappe.throw(
-			frappe._(
-				"Not enough stock of Batch {0} in {1}: available {2}, needed {3}."
-			).format(batch_no, warehouse, available, qty_needed)
+			frappe._("Not enough stock of Batch {0} in {1}: available {2}, needed {3}.").format(
+				batch_no, warehouse, available, qty_needed
+			)
 		)
 
 

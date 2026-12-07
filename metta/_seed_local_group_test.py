@@ -40,7 +40,10 @@ def run():
 	).insert(ignore_permissions=True)
 	print("Visit:", visit.name)
 
-	service_items = [_billing_row("CHEST-XRAY", "Chest X-Ray", 1), _billing_row("USG-ABDOMEN", "Ultrasound Abdomen", 1)]
+	service_items = [
+		_billing_row("CHEST-XRAY", "Chest X-Ray", 1),
+		_billing_row("USG-ABDOMEN", "Ultrasound Abdomen", 1),
+	]
 	for item_code, item_name, _lg, _rate in DUMMY_ITEMS:
 		service_items.append(_billing_row(item_code, item_name, 1))
 

@@ -16,7 +16,6 @@ from metta.stock.doctype.stock_ledger_entry.stock_ledger_entry import (
 	validate_sufficient_stock,
 )
 
-
 PHARMACY_ITEM_TYPES = ("Medicine", "Consumable")
 
 
@@ -47,7 +46,10 @@ class Billing(Document):
 		adjustment_type = None
 		if self.billing_category:
 			category = frappe.db.get_value(
-				"Category Price Adjustment", self.billing_category, ["adjustment_type", "charity_status"], as_dict=True
+				"Category Price Adjustment",
+				self.billing_category,
+				["adjustment_type", "charity_status"],
+				as_dict=True,
 			)
 			if category and category.charity_status == "Active":
 				adjustment_type = category.adjustment_type
@@ -76,7 +78,9 @@ class Billing(Document):
 		for row in self.pharmacy_items + self.service_items:
 			if not flt(row.qty):
 				frappe.throw(
-					_("Row {0} ({1}): Qty must be greater than 0.").format(row.idx, row.item_name or row.item),
+					_("Row {0} ({1}): Qty must be greater than 0.").format(
+						row.idx, row.item_name or row.item
+					),
 					title=_("Invalid Qty"),
 				)
 			row.amount = flt(flt(row.qty) * flt(row.rate), 2)
@@ -194,7 +198,8 @@ class Billing(Document):
 
 			if flt(self.advance_adjusted) > flt(self.payable_amount):
 				frappe.throw(
-					_("Advance Adjusted cannot exceed the Payable Amount."), title=_("Invalid Advance Adjustment")
+					_("Advance Adjusted cannot exceed the Payable Amount."),
+					title=_("Invalid Advance Adjustment"),
 				)
 
 			self.validate_advance_balance()
@@ -276,7 +281,9 @@ class Billing(Document):
 		self.warehouse = get_pharmacy_warehouse()
 		if not self.warehouse:
 			frappe.throw(
-				_("No active Pharmacy warehouse is set up - ask an admin to create one before billing medicines."),
+				_(
+					"No active Pharmacy warehouse is set up - ask an admin to create one before billing medicines."
+				),
 				title=_("No Pharmacy Warehouse"),
 			)
 
@@ -353,7 +360,7 @@ def get_category_adjustment(billing_category):
 
 
 @frappe.whitelist()
-def get_registration_charity_amount(patient):
+def get_registration_charity_amount(patient: str | None):
 	# A charity amount can be hand-typed for a General patient who plainly
 	# can't afford full price at either of two earlier points - once, at
 	# Patient Registration, or again at this particular Patient Visit -
@@ -371,7 +378,9 @@ def get_registration_charity_amount(patient):
 		return 0
 
 	registration = (
-		frappe.db.get_value("Patient Registration", visit.uhin_id, ["billing_category", "charity_amount"], as_dict=True)
+		frappe.db.get_value(
+			"Patient Registration", visit.uhin_id, ["billing_category", "charity_amount"], as_dict=True
+		)
 		if visit.uhin_id
 		else None
 	)
@@ -391,7 +400,7 @@ IP_ADMISSION_CHARGE_ITEM = "IP-ADMISSION-CHARGE"
 
 
 @frappe.whitelist()
-def get_admission_charge_row(patient):
+def get_admission_charge_row(patient: str | None):
 	# Mirrors the legacy system: converting OP to IP brings a flat admission
 	# charge onto the bill automatically the moment the IP visit is entered
 	# here - not something Billing Staff has to remember to add by hand.
@@ -409,7 +418,10 @@ def get_admission_charge_row(patient):
 		{
 			"item": IP_ADMISSION_CHARGE_ITEM,
 			"parenttype": "Billing",
-			"parent": ["in", frappe.get_all("Billing", filters={"patient": patient, "docstatus": ["!=", 2]}, pluck="name")],
+			"parent": [
+				"in",
+				frappe.get_all("Billing", filters={"patient": patient, "docstatus": ["!=", 2]}, pluck="name"),
+			],
 		},
 	)
 	if already_charged:
@@ -422,7 +434,9 @@ def get_pharmacy_warehouse():
 	# There's only ever one real pharmacy dispensing point in this hospital -
 	# shared by the auto-warehouse logic and the FEFO batch lookup below,
 	# both of which need to know which warehouse's stock actually applies.
-	return frappe.db.get_value("Warehouse", {"warehouse_type": "Pharmacy", "is_active": 1}, "name", order_by="name")
+	return frappe.db.get_value(
+		"Warehouse", {"warehouse_type": "Pharmacy", "is_active": 1}, "name", order_by="name"
+	)
 
 
 @frappe.whitelist()
@@ -498,12 +512,15 @@ def get_fefo_batch(item_code):
 
 
 def _billing_row(item_code, item_name, qty):
-	item_details = frappe.db.get_value(
-		"Item",
-		item_code,
-		["unit_of_measure", "standard_selling_rate", "gst_percent", "has_batch", "item_type"],
-		as_dict=True,
-	) or frappe._dict()
+	item_details = (
+		frappe.db.get_value(
+			"Item",
+			item_code,
+			["unit_of_measure", "standard_selling_rate", "gst_percent", "has_batch", "item_type"],
+			as_dict=True,
+		)
+		or frappe._dict()
+	)
 	# Medicine/Consumable pricing lives on the Batch, not the Item - resolved
 	# right here from whichever batch was just allocated below, the same
 	# lookup batch_no's own change-handler does for a manually-picked batch
@@ -531,7 +548,7 @@ def _billing_row(item_code, item_name, qty):
 
 
 @frappe.whitelist()
-def search_items_for_billing(search_term="", table="pharmacy_items"):
+def search_items_for_billing(search_term: str = "", table: str = "pharmacy_items"):
 	# Powers the quick-add widget above each Items table - Pharmacy Items
 	# only ever searches Medicine/Consumable, Service Items only ever
 	# searches Service, same split the two tables themselves enforce.
@@ -569,7 +586,9 @@ def search_items_for_billing(search_term="", table="pharmacy_items"):
 
 	pharmacy_warehouse = None
 	if table == "pharmacy_items":
-		pharmacy_warehouse = frappe.db.get_value("Warehouse", {"warehouse_type": "Pharmacy", "is_active": 1}, "name")
+		pharmacy_warehouse = frappe.db.get_value(
+			"Warehouse", {"warehouse_type": "Pharmacy", "is_active": 1}, "name"
+		)
 
 	result = []
 	for it in items:
@@ -584,7 +603,9 @@ def search_items_for_billing(search_term="", table="pharmacy_items"):
 				# expired - an item whose only remaining stock is an expired
 				# batch must show as unavailable here, not just skip that
 				# batch during FEFO selection below.
-				avail_qty = sum(flt(b.available_qty) for b in get_available_batches(it.item_code, pharmacy_warehouse))
+				avail_qty = sum(
+					flt(b.available_qty) for b in get_available_batches(it.item_code, pharmacy_warehouse)
+				)
 			else:
 				avail_qty = (
 					frappe.db.get_value(
@@ -657,7 +678,7 @@ def get_unbilled_consultations_for_patient(patient):
 
 
 @frappe.whitelist()
-def get_billing_items_for_consultation(consultation):
+def get_billing_items_for_consultation(consultation: str):
 	# Billing raises ONE consolidated bill covering everything prescribed for
 	# this consultation - medicines Pharmacy will hand over, and tests Lab/
 	# X-ray will carry out - rather than each department billing separately.
@@ -683,7 +704,10 @@ def get_billing_items_for_consultation(consultation):
 	medicines = [
 		_billing_row(row.item, row.item_name, row.qty)
 		for row in frappe.get_all(
-			"Prescription Item", filters={"parent": consultation}, fields=["item", "item_name", "qty"], order_by="idx"
+			"Prescription Item",
+			filters={"parent": consultation},
+			fields=["item", "item_name", "qty"],
+			order_by="idx",
 		)
 	]
 	tests = [

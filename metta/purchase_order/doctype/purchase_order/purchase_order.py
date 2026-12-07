@@ -131,7 +131,7 @@ def refresh_receiving_status(purchase_order_name):
 
 
 @frappe.whitelist()
-def get_available_qty(item):
+def get_available_qty(item: str | None):
 	# Central Store is the central stock point everything is ordered into -
 	# checked here specifically by warehouse_type (not a hardcoded warehouse
 	# name, and not summed across every warehouse) so the number reflects
@@ -143,20 +143,26 @@ def get_available_qty(item):
 	central_store = frappe.db.get_value("Warehouse", {"warehouse_type": "Central Store"}, "name")
 	if not central_store:
 		return 0
-	return flt(frappe.db.get_value("Stock Balance", {"item": item, "warehouse": central_store}, "actual_qty")) or 0
+	return (
+		flt(frappe.db.get_value("Stock Balance", {"item": item, "warehouse": central_store}, "actual_qty"))
+		or 0
+	)
 
 
 @frappe.whitelist()
-def get_item_defaults_for_order(item):
+def get_item_defaults_for_order(item: str | None):
 	frappe.has_permission("Purchase Order", "read", throw=True)
 	if not item:
 		return {}
-	data = frappe.db.get_value(
-		"Item",
-		item,
-		["unit_of_measure", "standard_purchase_rate", "purchase_pack", "units_per_purchase_pack"],
-		as_dict=True,
-	) or {}
+	data = (
+		frappe.db.get_value(
+			"Item",
+			item,
+			["unit_of_measure", "standard_purchase_rate", "purchase_pack", "units_per_purchase_pack"],
+			as_dict=True,
+		)
+		or {}
+	)
 	# Pack and Units per Pack come from the Item ("bought as Strip of 10"),
 	# else from how it last came (bill, receipt, order) - staff only change
 	# them when the supplier's packaging changes.
@@ -194,7 +200,7 @@ def get_last_pack(item):
 
 
 @frappe.whitelist()
-def search_items_for_order(search_term=""):
+def search_items_for_order(search_term: str = ""):
 	# Same search-and-add pattern as Stock Indent's item widget, but Avail Qty
 	# here is Central Store's balance specifically - the point is to catch,
 	# right at the moment of ordering, whether Central Store already has
@@ -216,11 +222,11 @@ def search_items_for_order(search_term=""):
 	result = []
 	for it in items:
 		avail_qty = (
-			(central_store and frappe.db.get_value(
+			central_store
+			and frappe.db.get_value(
 				"Stock Balance", {"item": it.item_code, "warehouse": central_store}, "actual_qty"
-			))
-			or 0
-		)
+			)
+		) or 0
 		result.append(
 			{
 				"item_code": it.item_code,

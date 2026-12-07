@@ -125,9 +125,9 @@ class DoctorConsultation(Document):
 		assigned_doctor = frappe.db.get_value("Patient Visit", self.patient_consultation, "doctor_name")
 		if assigned_doctor != self.doctor:
 			frappe.throw(
-				_("This visit ({0}) is assigned to a different doctor - you can only consult on your own patients.").format(
-					self.patient_consultation
-				),
+				_(
+					"This visit ({0}) is assigned to a different doctor - you can only consult on your own patients."
+				).format(self.patient_consultation),
 				title=_("Not Your Patient"),
 			)
 
@@ -233,7 +233,7 @@ def get_own_doctor():
 
 
 @frappe.whitelist()
-def get_patient_history(patient_consultation, exclude=None):
+def get_patient_history(patient_consultation: str, exclude: str | None = None):
 	# Continuity of care needs the patient's FULL history, not just this
 	# doctor's own past notes for them - a deliberate exception to the
 	# "own patients only" restriction that governs the list view, which is
@@ -256,7 +256,14 @@ def get_patient_history(patient_consultation, exclude=None):
 	rows = frappe.get_all(
 		"Doctor Consultation",
 		filters=filters,
-		fields=["name", "patient_consultation", "doctor", "consultation_datetime", "diagnosis", "clinical_notes"],
+		fields=[
+			"name",
+			"patient_consultation",
+			"doctor",
+			"consultation_datetime",
+			"diagnosis",
+			"clinical_notes",
+		],
 		order_by="consultation_datetime desc",
 	)
 	for row in rows:
@@ -308,14 +315,24 @@ def lab_result_summary(test):
 
 
 @frappe.whitelist()
-def get_consultation_lab_reports(consultation):
+def get_consultation_lab_reports(consultation: str):
 	"""This consultation's tests for the doctor: status always, values only
 	once Reported - an unverified result must not reach the doctor."""
 	frappe.has_permission("Doctor Consultation", "read", doc=consultation, throw=True)
 	tests = frappe.get_all(
 		"Diagnostic Test",
 		filters={"doctor_consultation": consultation},
-		fields=["name", "item_name", "test_type", "status", "result", "result_attachment", "reported_on", "verified_by", "remarks"],
+		fields=[
+			"name",
+			"item_name",
+			"test_type",
+			"status",
+			"result",
+			"result_attachment",
+			"reported_on",
+			"verified_by",
+			"remarks",
+		],
 		order_by="creation",
 	)
 	for t in tests:
@@ -603,7 +620,14 @@ def get_my_dashboard_stats():
 	referred_to_me = frappe.get_all(
 		"Doctor Consultation",
 		filters={"referred_to": doctor},
-		fields=["name", "patient_consultation", "patient_name", "doctor", "consultation_datetime", "diagnosis"],
+		fields=[
+			"name",
+			"patient_consultation",
+			"patient_name",
+			"doctor",
+			"consultation_datetime",
+			"diagnosis",
+		],
 		order_by="consultation_datetime desc",
 	)
 

@@ -205,19 +205,25 @@ class GrlForGst {
 			.appendTo(button_wrap)
 			.on("click", () => this.generate());
 
-		$(`<div class="grl-filter-hint">${__(
-			"Warehouse only narrows the Output/Sales side - GST is filed per business, so the Input/Purchase side always covers every outlet."
-		)}</div>`).appendTo(this.page.body);
+		$(
+			`<div class="grl-filter-hint">${__(
+				"Warehouse only narrows the Output/Sales side - GST is filed per business, so the Input/Purchase side always covers every outlet."
+			)}</div>`
+		).appendTo(this.page.body);
 	}
 
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 		btn(__("Last Month"), () => {
 			const last_month_start = frappe.datetime.add_months(frappe.datetime.month_start(), -1);
 			const last_month_end = frappe.datetime.add_days(frappe.datetime.month_start(), -1);
@@ -229,14 +235,19 @@ class GrlForGst {
 		// set_value() is async (goes through frappe.run_serially) - Generate
 		// must wait on this or it reads the fields' old (still empty) value
 		// and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="grl-cards"></div>`).appendTo(this.page.body);
 		this.tabs_area = $(`<div class="grl-tabs"></div>`).appendTo(this.page.body);
 		this.content_area = $(`<div></div>`).appendTo(this.page.body);
-		this.content_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.content_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate() {
@@ -276,7 +287,9 @@ class GrlForGst {
 			<div class="grl-card">
 				<div class="grl-card-label">${__("Output GST")}</div>
 				<div class="grl-card-value">${format_currency(summary.output_gst)}</div>
-				<div class="grl-card-sub">${__("CGST")} ${format_currency(summary.output_cgst)} + ${__("SGST")} ${format_currency(summary.output_sgst)}</div>
+				<div class="grl-card-sub">${__("CGST")} ${format_currency(summary.output_cgst)} + ${__(
+			"SGST"
+		)} ${format_currency(summary.output_sgst)}</div>
 			</div>
 			<div class="grl-card">
 				<div class="grl-card-label">${__("Input Taxable Value")}</div>
@@ -286,7 +299,9 @@ class GrlForGst {
 			<div class="grl-card">
 				<div class="grl-card-label">${__("Input GST (ITC)")}</div>
 				<div class="grl-card-value">${format_currency(summary.input_gst)}</div>
-				<div class="grl-card-sub">${__("CGST")} ${format_currency(summary.input_cgst)} + ${__("SGST")} ${format_currency(summary.input_sgst)}</div>
+				<div class="grl-card-sub">${__("CGST")} ${format_currency(summary.input_cgst)} + ${__(
+			"SGST"
+		)} ${format_currency(summary.input_sgst)}</div>
 			</div>
 			<div class="grl-card payable">
 				<div class="grl-card-label">${__("Net GST Payable")}</div>
@@ -486,7 +501,21 @@ class GrlForGst {
 
 		const total_taxable = rows_source.reduce((s, r) => s + flt(r.amount), 0);
 		const total_gst = rows_source.reduce((s, r) => s + flt(r.gst_amount), 0);
-		data.push([__("Total"), "", "", "", "", "", "", "", "", "", format_currency(total_taxable), "", format_currency(total_gst)]);
+		data.push([
+			__("Total"),
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			"",
+			format_currency(total_taxable),
+			"",
+			format_currency(total_gst),
+		]);
 
 		const filter_bits = [
 			`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`,
@@ -497,7 +526,9 @@ class GrlForGst {
 		}
 
 		return {
-			title: is_output ? __("GRL for GST - Output Tax (Sales)") : __("GRL for GST - Input Tax (Purchases)"),
+			title: is_output
+				? __("GRL for GST - Output Tax (Sales)")
+				: __("GRL for GST - Input Tax (Purchases)"),
 			subtitle: filter_bits.join("   |   "),
 			columns,
 			rows: data,

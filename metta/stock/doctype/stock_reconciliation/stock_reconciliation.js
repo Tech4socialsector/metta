@@ -15,7 +15,9 @@ frappe.ui.form.on("Stock Reconciliation", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Stock Reconciliation Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Stock Reconciliation Print")
+			);
 		}
 	},
 });

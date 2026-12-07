@@ -17,6 +17,10 @@ frappe.ui.form.on("Category Price Adjustment", {
 
 function update_charity_percent_label(frm) {
 	const is_increase = frm.doc.adjustment_type === "Increase";
-	frm.set_df_property("charity_percent", "label", is_increase ? __("TDS Percent") : __("Charity Percent"));
+	frm.set_df_property(
+		"charity_percent",
+		"label",
+		is_increase ? __("TDS Percent") : __("Charity Percent")
+	);
 	frm.refresh_field("charity_percent");
 }

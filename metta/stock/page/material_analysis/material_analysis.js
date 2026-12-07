@@ -228,7 +228,9 @@ class MaterialAnalysis {
 	make_quick_range_buttons(wrap, on_pick) {
 		const row = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(wrap);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(row)
 				.on("click", () => on_pick(fn()));
 
@@ -241,9 +243,11 @@ class MaterialAnalysis {
 
 	make_material_query_tab() {
 		const body = this.tab_bodies.material_query;
-		$(`<p class="text-muted">${__(
-			"Material Query is not set up yet. Let me know the fields you want here and I'll build it."
-		)}</p>`).appendTo(body);
+		$(
+			`<p class="text-muted">${__(
+				"Material Query is not set up yet. Let me know the fields you want here and I'll build it."
+			)}</p>`
+		).appendTo(body);
 	}
 
 	// --- Item Movement Registration ---
@@ -272,7 +276,12 @@ class MaterialAnalysis {
 			fieldtype: "Link",
 			options: "Warehouse",
 		});
-		this.im_item = this.make_field(filter_row, { fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.im_item = this.make_field(filter_row, {
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 
 		const button_wrap = $(`<div></div>`).appendTo(filter_row);
 		$(`<button class="btn btn-primary btn-sm">${__("Generate")}</button>`)
@@ -284,14 +293,19 @@ class MaterialAnalysis {
 			// calling Generate synchronously right after would read the
 			// fields' old (still empty) value and wrongly show the "set both
 			// dates" warning, even though the input already looks filled in.
-			Promise.all([this.im_from_date.set_value(from_date), this.im_to_date.set_value(to_date)]).then(() =>
-				this.generate_item_movement()
-			);
+			Promise.all([
+				this.im_from_date.set_value(from_date),
+				this.im_to_date.set_value(to_date),
+			]).then(() => this.generate_item_movement());
 		});
 
 		this.im_cards_area = $(`<div class="matan-cards"></div>`).appendTo(body);
-		this.im_table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(body);
-		this.im_table_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.im_table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(body);
+		this.im_table_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate_item_movement() {
@@ -342,11 +356,21 @@ class MaterialAnalysis {
 		`);
 
 		if (!rows.length) {
-			this.im_table_area.html(`<p class="text-muted">${__("No stock movement found for this range.")}</p>`);
+			this.im_table_area.html(
+				`<p class="text-muted">${__("No stock movement found for this range.")}</p>`
+			);
 			return;
 		}
 
-		const header = ["Item", "Item Name", "Item Type", "Warehouse", "Available", "Issued", "Remaining"]
+		const header = [
+			"Item",
+			"Item Name",
+			"Item Type",
+			"Warehouse",
+			"Available",
+			"Issued",
+			"Remaining",
+		]
 			.map((h) => `<th>${__(h)}</th>`)
 			.join("");
 
@@ -387,9 +411,16 @@ class MaterialAnalysis {
 		if (!this.im_rows) return null;
 		const rows = this.im_rows;
 
-		const columns = ["Item", "Item Name", "Item Type", "Warehouse", "Available", "Issued", "Remaining", "Not Moving"].map(
-			(c) => __(c)
-		);
+		const columns = [
+			"Item",
+			"Item Name",
+			"Item Type",
+			"Warehouse",
+			"Available",
+			"Issued",
+			"Remaining",
+			"Not Moving",
+		].map((c) => __(c));
 		const data = rows.map((row) => [
 			row.item || "",
 			row.item_name || "",
@@ -410,8 +441,10 @@ class MaterialAnalysis {
 			`${__("From Date")}: ${format_ddmmyy(this.im_from_date.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.im_to_date.get_value())}`,
 		];
-		if (this.im_warehouse.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.im_warehouse.get_value()}`);
-		if (this.im_item.get_value()) filter_bits.push(`${__("Item")}: ${this.im_item.get_value()}`);
+		if (this.im_warehouse.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.im_warehouse.get_value()}`);
+		if (this.im_item.get_value())
+			filter_bits.push(`${__("Item")}: ${this.im_item.get_value()}`);
 
 		return {
 			title: __("Item Movement Registration"),
@@ -448,7 +481,12 @@ class MaterialAnalysis {
 			fieldtype: "Link",
 			options: "Warehouse",
 		});
-		this.sp_item = this.make_field(filter_row, { fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.sp_item = this.make_field(filter_row, {
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 		this.sp_status = this.make_field(filter_row, {
 			fieldname: "status",
 			label: __("Status"),
@@ -462,14 +500,19 @@ class MaterialAnalysis {
 			.on("click", () => this.generate_stock_position());
 
 		this.make_quick_range_buttons(body, ([from_date, to_date]) => {
-			Promise.all([this.sp_from_date.set_value(from_date), this.sp_to_date.set_value(to_date)]).then(() =>
-				this.generate_stock_position()
-			);
+			Promise.all([
+				this.sp_from_date.set_value(from_date),
+				this.sp_to_date.set_value(to_date),
+			]).then(() => this.generate_stock_position());
 		});
 
 		this.sp_cards_area = $(`<div class="matan-cards"></div>`).appendTo(body);
-		this.sp_table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(body);
-		this.sp_table_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.sp_table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(body);
+		this.sp_table_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate_stock_position() {
@@ -522,7 +565,9 @@ class MaterialAnalysis {
 		`);
 
 		if (!rows.length) {
-			this.sp_table_area.html(`<p class="text-muted">${__("No Stock Indents found for this range.")}</p>`);
+			this.sp_table_area.html(
+				`<p class="text-muted">${__("No Stock Indents found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -555,7 +600,9 @@ class MaterialAnalysis {
 					<td class="text-center">${flt(row.qty_pending)}</td>
 					<td>${frappe.utils.escape_html(row.issued_by || "")}</td>
 					<td>${format_ddmmyy(row.issue_date)}</td>
-					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(row.status || "")}</span></span></td>
+					<td><span class="indicator-pill ${indicator}"><span>${frappe.utils.escape_html(
+					row.status || ""
+				)}</span></span></td>
 				</tr>`;
 			})
 			.join("");
@@ -610,15 +657,29 @@ class MaterialAnalysis {
 		const total_requested = rows.reduce((sum, row) => sum + flt(row.qty_requested), 0);
 		const total_issued = rows.reduce((sum, row) => sum + flt(row.qty_issued), 0);
 		const total_pending = rows.reduce((sum, row) => sum + flt(row.qty_pending), 0);
-		data.push([__("Total"), "", "", "", total_requested, total_issued, total_pending, "", "", ""]);
+		data.push([
+			__("Total"),
+			"",
+			"",
+			"",
+			total_requested,
+			total_issued,
+			total_pending,
+			"",
+			"",
+			"",
+		]);
 
 		const filter_bits = [
 			`${__("From Date")}: ${format_ddmmyy(this.sp_from_date.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.sp_to_date.get_value())}`,
 		];
-		if (this.sp_warehouse.get_value()) filter_bits.push(`${__("Warehouse")}: ${this.sp_warehouse.get_value()}`);
-		if (this.sp_item.get_value()) filter_bits.push(`${__("Item")}: ${this.sp_item.get_value()}`);
-		if (this.sp_status.get_value()) filter_bits.push(`${__("Status")}: ${this.sp_status.get_value()}`);
+		if (this.sp_warehouse.get_value())
+			filter_bits.push(`${__("Warehouse")}: ${this.sp_warehouse.get_value()}`);
+		if (this.sp_item.get_value())
+			filter_bits.push(`${__("Item")}: ${this.sp_item.get_value()}`);
+		if (this.sp_status.get_value())
+			filter_bits.push(`${__("Status")}: ${this.sp_status.get_value()}`);
 
 		return {
 			title: __("Stock Position"),

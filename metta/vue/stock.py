@@ -72,7 +72,7 @@ def _batch_stock(warehouse=None, item=None):
 
 
 @frappe.whitelist()
-def get_pharmacy_home(warehouse=None):
+def get_pharmacy_home(warehouse: str | None = None):
 	"""Counts and rows for the four Pharmacy home cards."""
 	_check("Stock Ledger Entry", "Batch", "Item")
 	warehouse = warehouse or _default_store()
@@ -102,7 +102,9 @@ def get_pharmacy_home(warehouse=None):
 		items = {
 			r.name: r
 			for r in frappe.db.get_all(
-				"Item", filters={"name": ["in", [l.item for l in levels]]}, fields=["name", "item_name", "item_group"]
+				"Item",
+				filters={"name": ["in", [l.item for l in levels]]},
+				fields=["name", "item_name", "item_group"],
 			)
 		}
 		for l in levels:
@@ -189,7 +191,7 @@ def search_items(txt="", warehouse=None, limit=8):
 
 
 @frappe.whitelist()
-def get_item_stock(item, warehouse=None):
+def get_item_stock(item: str, warehouse: str | None = None):
 	"""Everything the Stock lookup shows for one item."""
 	_check("Item", "Stock Ledger Entry", "Batch")
 	doc = frappe.get_doc("Item", item)
@@ -206,7 +208,11 @@ def get_item_stock(item, warehouse=None):
 	)[0][0]
 	total += flt(plain)
 
-	reorder = next((cint(r.reorder_level) for r in doc.reorder_levels if r.warehouse == warehouse), None) if warehouse else None
+	reorder = (
+		next((cint(r.reorder_level) for r in doc.reorder_levels if r.warehouse == warehouse), None)
+		if warehouse
+		else None
+	)
 	dated = [b for b in batches if b.expiry_date]
 
 	move_filters = {"item": item}
@@ -215,7 +221,15 @@ def get_item_stock(item, warehouse=None):
 	moves = frappe.get_list(
 		"Stock Ledger Entry",
 		filters=move_filters,
-		fields=["posting_datetime", "voucher_type", "voucher_no", "warehouse", "qty_change", "qty_after_transaction", "creation"],
+		fields=[
+			"posting_datetime",
+			"voucher_type",
+			"voucher_no",
+			"warehouse",
+			"qty_change",
+			"qty_after_transaction",
+			"creation",
+		],
 		order_by="creation desc",
 		limit_page_length=15,
 	)

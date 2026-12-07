@@ -5,7 +5,6 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt
 
-
 ITEM_TYPE_BY_GROUP = {
 	"Pharmacy Store": "Medicine",
 	"General Store": "Consumable",

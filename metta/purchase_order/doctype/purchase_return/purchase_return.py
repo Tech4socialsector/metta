@@ -125,7 +125,7 @@ def get_rate_for_item(against_purchase_receipt, item):
 
 
 @frappe.whitelist()
-def get_uom_details_for_item(against_purchase_receipt, item):
+def get_uom_details_for_item(against_purchase_receipt: str | None, item: str | None):
 	# Qty Returned is entered in the same Purchase UOM the item was received
 	# in - the exact conversion factor used back then lives on that Purchase
 	# Receipt Item row, so reusing it here (rather than re-deriving it) keeps
@@ -141,7 +141,10 @@ def get_uom_details_for_item(against_purchase_receipt, item):
 	)
 	if not row:
 		return {"unit_of_measure": "", "conversion_factor": 1}
-	return {"unit_of_measure": row.unit_of_measure or "", "conversion_factor": flt(row.conversion_factor) or 1}
+	return {
+		"unit_of_measure": row.unit_of_measure or "",
+		"conversion_factor": flt(row.conversion_factor) or 1,
+	}
 
 
 @frappe.whitelist()

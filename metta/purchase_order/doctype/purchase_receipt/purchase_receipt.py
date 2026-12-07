@@ -43,7 +43,9 @@ class PurchaseReceipt(Document):
 		warehouse_type = frappe.db.get_value("Warehouse", self.receiving_warehouse, "warehouse_type")
 		if warehouse_type != "Central Store":
 			frappe.throw(
-				_("Receiving Warehouse must be Central Store - supplier deliveries can't be received directly into a sub-store."),
+				_(
+					"Receiving Warehouse must be Central Store - supplier deliveries can't be received directly into a sub-store."
+				),
 				title=_("Invalid Receiving Warehouse"),
 			)
 
@@ -159,7 +161,7 @@ def get_pending_items(purchase_order):
 
 
 @frappe.whitelist()
-def get_qty_ordered(purchase_order, item):
+def get_qty_ordered(purchase_order: str | None, item: str | None):
 	# Qty Ordered is only meaningful in relation to a specific Purchase Order
 	# Item row, so it can't be a plain fetch_from - needed when someone picks
 	# an Item by hand instead of using Get Items From Purchase Order.
@@ -167,7 +169,8 @@ def get_qty_ordered(purchase_order, item):
 	if not (purchase_order and item):
 		return 0
 	return (
-		frappe.db.get_value("Purchase Order Item", {"parent": purchase_order, "item": item}, "qty_ordered") or 0
+		frappe.db.get_value("Purchase Order Item", {"parent": purchase_order, "item": item}, "qty_ordered")
+		or 0
 	)
 
 

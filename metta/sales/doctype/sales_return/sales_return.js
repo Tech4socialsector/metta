@@ -21,7 +21,9 @@ frappe.ui.form.on("Sales Return", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Sales Return Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Sales Return Print")
+			);
 		}
 		if (frm.is_new() && !frm.doc.returned_by) {
 			frm.set_value("returned_by", frappe.session.user);
@@ -68,7 +70,10 @@ frappe.ui.form.on("Sales Return", {
 		if (!frm.doc.against_sales_bill) return;
 		frappe.db.get_value("Billing", frm.doc.against_sales_bill, "payment_mode", (r) => {
 			if (!r || !r.payment_mode) return;
-			frm.set_value("payment_mode", r.payment_mode === "Credit - Corporate" ? "Credit" : "Cash");
+			frm.set_value(
+				"payment_mode",
+				r.payment_mode === "Credit - Corporate" ? "Credit" : "Cash"
+			);
 		});
 	},
 });
@@ -91,8 +96,7 @@ frappe.ui.form.on("Sales Return Item", {
 		// Rate follows whichever batch ends up set (below), since price is
 		// per-batch, not a fixed Item-level number.
 		frappe.call({
-			method:
-				"metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
+			method: "metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
 			args: { item: row.item },
 			callback(r) {
 				const batch = r.message;

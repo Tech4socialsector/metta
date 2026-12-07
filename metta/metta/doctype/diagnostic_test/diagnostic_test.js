@@ -12,17 +12,24 @@ frappe.ui.form.on("Diagnostic Test", {
 
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Diagnostic Test Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Diagnostic Test Print")
+			);
 		}
 
 		// Result rows come from the Lab Test Template; only their values are typed.
 		frm.set_df_property("results", "cannot_add_rows", true);
 		frm.set_df_property("results", "cannot_delete_rows", true);
 		if (frm.doc.status === "Ordered" && !frm.doc.is_paid && !frm.is_new()) {
-			frm.dashboard.set_headline(__("Not paid yet. This turns to Paid when Billing submits the bill."), "orange");
+			frm.dashboard.set_headline(
+				__("Not paid yet. This turns to Paid when Billing submits the bill."),
+				"orange"
+			);
 		}
 		if (frm.doc.status === "Ordered" && frm.doc.is_paid && frm.perm[0]?.write) {
-			frm.add_custom_button(__("Collect Sample"), () => collect_sample_dialog(frm)).addClass("btn-primary");
+			frm.add_custom_button(__("Collect Sample"), () => collect_sample_dialog(frm)).addClass(
+				"btn-primary"
+			);
 		}
 		if (frm.doc.status === "Sample Collected" && frm.perm[0]?.write) {
 			frm.add_custom_button(__("Reject Sample"), () => reject_sample_dialog(frm));
@@ -41,9 +48,24 @@ function reject_sample_dialog(frm) {
 				fieldtype: "Select",
 				label: __("Reason"),
 				reqd: 1,
-				options: ["", "Haemolysed", "Clotted", "Insufficient quantity", "Wrong container", "Unlabelled / mislabelled", "Contaminated", "Delayed transport", "Other"].join("\n"),
+				options: [
+					"",
+					"Haemolysed",
+					"Clotted",
+					"Insufficient quantity",
+					"Wrong container",
+					"Unlabelled / mislabelled",
+					"Contaminated",
+					"Delayed transport",
+					"Other",
+				].join("\n"),
 			},
-			{ fieldname: "note", fieldtype: "Small Text", label: __("Note"), mandatory_depends_on: "eval:doc.reason=='Other'" },
+			{
+				fieldname: "note",
+				fieldtype: "Small Text",
+				label: __("Note"),
+				mandatory_depends_on: "eval:doc.reason=='Other'",
+			},
 		],
 		primary_action_label: __("Reject"),
 		primary_action(values) {
@@ -53,7 +75,10 @@ function reject_sample_dialog(frm) {
 				freeze: true,
 				callback() {
 					d.hide();
-					frappe.show_alert({ message: __("Sample rejected. Collect a new sample."), indicator: "orange" });
+					frappe.show_alert({
+						message: __("Sample rejected. Collect a new sample."),
+						indicator: "orange",
+					});
 					frm.reload_doc();
 				},
 			});
@@ -71,7 +96,9 @@ function collect_sample_dialog(frm) {
 		callback(r) {
 			const tests = (r.message || [])[0]?.tests || [];
 			const label = (t) =>
-				`${t.item_name}${t.sample_type ? ` · ${t.sample_type}` : ""}${t.tube_colour ? ` (${t.tube_colour})` : ""}`;
+				`${t.item_name}${t.sample_type ? ` · ${t.sample_type}` : ""}${
+					t.tube_colour ? ` (${t.tube_colour})` : ""
+				}`;
 			const d = new frappe.ui.Dialog({
 				title: __("Collect Sample: {0}", [frm.doc.patient_name]),
 				fields: [
@@ -80,7 +107,11 @@ function collect_sample_dialog(frm) {
 						fieldtype: "MultiCheck",
 						label: __("Tests"),
 						columns: 1,
-						options: tests.map((t) => ({ label: label(t), value: t.name, checked: 1 })),
+						options: tests.map((t) => ({
+							label: label(t),
+							value: t.name,
+							checked: 1,
+						})),
 					},
 				],
 				primary_action_label: __("Collect"),
@@ -92,8 +123,13 @@ function collect_sample_dialog(frm) {
 						freeze: true,
 						callback(res) {
 							d.hide();
-							const ids = (res.message || []).map((s) => `${s.sample} (${s.sample_type})`).join(", ");
-							frappe.show_alert({ message: ids ? __("Sample ID: {0}", [ids]) : __("Collected"), indicator: "green" });
+							const ids = (res.message || [])
+								.map((s) => `${s.sample} (${s.sample_type})`)
+								.join(", ");
+							frappe.show_alert({
+								message: ids ? __("Sample ID: {0}", [ids]) : __("Collected"),
+								indicator: "green",
+							});
 							frm.reload_doc();
 						},
 					});
@@ -112,7 +148,11 @@ frappe.ui.form.on("Diagnostic Test Result", {
 		const value = String(r.result_value || "").trim();
 		let flag = "";
 		if (value && r.value_type !== "Number") {
-			if (r.normal_text) flag = value.toLowerCase() === r.normal_text.trim().toLowerCase() ? "Normal" : "Abnormal";
+			if (r.normal_text)
+				flag =
+					value.toLowerCase() === r.normal_text.trim().toLowerCase()
+						? "Normal"
+						: "Abnormal";
 		} else if (value && !isNaN(Number(value.replace(/,/g, "")))) {
 			const v = Number(value.replace(/,/g, ""));
 			if (r.critical_low && v < r.critical_low) flag = "Critical Low";

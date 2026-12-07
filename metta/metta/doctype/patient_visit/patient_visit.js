@@ -123,7 +123,10 @@ frappe.ui.form.on("Patient Visit", {
 			// "Admit Patient"), not a reason to keep re-admitting off a stale
 			// one; and an OP visit that's already been converted to IP once
 			// shouldn't be re-admittable a second time from the same button.
-			if (frm.doc.registration_category === "OP" && frm.doc.date === frappe.datetime.get_today()) {
+			if (
+				frm.doc.registration_category === "OP" &&
+				frm.doc.date === frappe.datetime.get_today()
+			) {
 				frappe.call({
 					method: "metta.sales.doctype.billing.billing.get_ip_id_for_op",
 					args: { op_id: frm.doc.name },
@@ -131,8 +134,7 @@ frappe.ui.form.on("Patient Visit", {
 						if (r.message) return; // already admitted once - button stays hidden
 						frm.add_custom_button(__("Admit Patient"), () => {
 							frappe.call({
-								method:
-									"metta.metta.doctype.patient_visit.patient_visit.get_admission_defaults",
+								method: "metta.metta.doctype.patient_visit.patient_visit.get_admission_defaults",
 								args: { op_registration: frm.doc.name },
 								callback(res) {
 									if (!res.message) return;
@@ -144,7 +146,8 @@ frappe.ui.form.on("Patient Visit", {
 										uhin_id: res.message.uhin_id,
 										department_name: res.message.department_name,
 										doctor_name: res.message.doctor_name,
-										converted_from_registration: res.message.converted_from_registration,
+										converted_from_registration:
+											res.message.converted_from_registration,
 										billing_category: res.message.billing_category,
 										charity_percent: res.message.charity_percent,
 										adjustment_type: res.message.adjustment_type,
@@ -158,8 +161,7 @@ frappe.ui.form.on("Patient Visit", {
 
 			frm.add_custom_button(__("Receipt Preview"), () => {
 				frappe.call({
-					method:
-						"metta.metta.doctype.patient_visit.patient_visit.get_receipt_html",
+					method: "metta.metta.doctype.patient_visit.patient_visit.get_receipt_html",
 					args: { registration: frm.doc.name },
 					callback(r) {
 						if (!r.message) {
@@ -201,7 +203,10 @@ frappe.ui.form.on("Patient Visit", {
 				});
 			});
 
-			if (frm.doc.registration_category === "IP" && frm.doc.admission_status === "Discharged") {
+			if (
+				frm.doc.registration_category === "IP" &&
+				frm.doc.admission_status === "Discharged"
+			) {
 				// Discharge Bill comes first in this workflow now - the
 				// button only appears once that bill has actually been
 				// submitted AND fully paid (Balance Due 0), not just
@@ -212,12 +217,22 @@ frappe.ui.form.on("Patient Visit", {
 					method: "metta.sales.doctype.discharge_bill.discharge_bill.get_billing_status",
 					args: { ip_id: frm.doc.name },
 					callback(r) {
-						const status = r.message || { completed: false, discharge_bill: null, balance_due: 0 };
+						const status = r.message || {
+							completed: false,
+							discharge_bill: null,
+							balance_due: 0,
+						};
 						if (!status.discharge_bill) {
-							frm.dashboard.add_indicator(__("Billing: Discharge Bill not yet generated"), "orange");
+							frm.dashboard.add_indicator(
+								__("Billing: Discharge Bill not yet generated"),
+								"orange"
+							);
 						} else if (!status.completed) {
 							frm.dashboard.add_indicator(
-								__("Billing: {0} still due on {1}", [format_currency(status.balance_due), status.discharge_bill]),
+								__("Billing: {0} still due on {1}", [
+									format_currency(status.balance_due),
+									status.discharge_bill,
+								]),
 								"orange"
 							);
 						} else {
@@ -226,8 +241,7 @@ frappe.ui.form.on("Patient Visit", {
 						if (!status.completed) return;
 						frm.add_custom_button(__("Discharge Summary"), () => {
 							frappe.call({
-								method:
-									"metta.metta.doctype.patient_visit.patient_visit.get_discharge_defaults",
+								method: "metta.metta.doctype.patient_visit.patient_visit.get_discharge_defaults",
 								args: { patient_visit: frm.doc.name },
 								callback(res) {
 									if (!res.message) return;
@@ -245,8 +259,7 @@ frappe.ui.form.on("Patient Visit", {
 			if (frm.doc.registration_category === "IP") {
 				frm.add_custom_button(__("Advance Summary"), () => {
 					frappe.call({
-						method:
-							"metta.sales.doctype.patient_advance.patient_advance.get_advance_balance",
+						method: "metta.sales.doctype.patient_advance.patient_advance.get_advance_balance",
 						args: { patient_visit: frm.doc.name },
 						callback(r) {
 							if (!r.message) return;
@@ -286,10 +299,13 @@ frappe.ui.form.on("Patient Visit", {
 					callback(r) {
 						if (!r.message || !r.message.is_low) return;
 						frm.dashboard.add_indicator(
-							__("Advance {0}% used — only {1} remaining. Ask the patient's relative to pay more advance.", [
-								Math.round(r.message.percent_used),
-								format_currency(r.message.balance),
-							]),
+							__(
+								"Advance {0}% used — only {1} remaining. Ask the patient's relative to pay more advance.",
+								[
+									Math.round(r.message.percent_used),
+									format_currency(r.message.balance),
+								]
+							),
 							"red"
 						);
 					},
@@ -306,7 +322,8 @@ frappe.ui.form.on("Patient Visit", {
 				method: "metta.metta.doctype.patient_visit.patient_visit.get_ward_bed_summary",
 				args: { ward: frm.doc.ward },
 				callback(r) {
-					if (r.message && r.message.total_beds !== undefined) render_ward_summary(frm, r.message);
+					if (r.message && r.message.total_beds !== undefined)
+						render_ward_summary(frm, r.message);
 				},
 			});
 		} else if (frm.doc.room) {
@@ -314,7 +331,8 @@ frappe.ui.form.on("Patient Visit", {
 				method: "metta.metta.doctype.patient_visit.patient_visit.get_room_details",
 				args: { room: frm.doc.room },
 				callback(r) {
-					if (r.message && r.message.capacity !== undefined) render_room_summary(frm, r.message);
+					if (r.message && r.message.capacity !== undefined)
+						render_room_summary(frm, r.message);
 				},
 			});
 		}
@@ -330,8 +348,7 @@ frappe.ui.form.on("Patient Visit", {
 			return;
 		}
 		frappe.call({
-			method:
-				"metta.metta.doctype.patient_visit.patient_visit.get_ward_bed_summary",
+			method: "metta.metta.doctype.patient_visit.patient_visit.get_ward_bed_summary",
 			args: { ward: frm.doc.ward },
 			callback(r) {
 				if (!r.message || r.message.total_beds === undefined) {
@@ -350,8 +367,7 @@ frappe.ui.form.on("Patient Visit", {
 		}
 		const clicked_bed = frm.doc.bed_no;
 		frappe.call({
-			method:
-				"metta.metta.doctype.patient_visit.patient_visit.check_bed_availability",
+			method: "metta.metta.doctype.patient_visit.patient_visit.check_bed_availability",
 			args: {
 				ward: frm.doc.ward,
 				bed_no: frm.doc.bed_no,
@@ -368,7 +384,10 @@ frappe.ui.form.on("Patient Visit", {
 						),
 					});
 					frm.set_value("bed_no", "");
-					revert_bed_pending(frm.fields_dict.ward_bed_summary_html.$wrapper, clicked_bed);
+					revert_bed_pending(
+						frm.fields_dict.ward_bed_summary_html.$wrapper,
+						clicked_bed
+					);
 				}
 			},
 		});
@@ -394,8 +413,7 @@ frappe.ui.form.on("Patient Visit", {
 			return;
 		}
 		frappe.call({
-			method:
-				"metta.metta.doctype.patient_visit.patient_visit.get_room_details",
+			method: "metta.metta.doctype.patient_visit.patient_visit.get_room_details",
 			args: { room: frm.doc.room },
 			callback(r) {
 				if (!r.message || r.message.capacity === undefined) {
@@ -414,8 +432,7 @@ frappe.ui.form.on("Patient Visit", {
 		}
 		const clicked_bed = frm.doc.room_bed_no;
 		frappe.call({
-			method:
-				"metta.metta.doctype.patient_visit.patient_visit.check_room_availability",
+			method: "metta.metta.doctype.patient_visit.patient_visit.check_room_availability",
 			args: {
 				room: frm.doc.room,
 				room_bed_no: frm.doc.room_bed_no,
@@ -432,7 +449,10 @@ frappe.ui.form.on("Patient Visit", {
 						),
 					});
 					frm.set_value("room_bed_no", "");
-					revert_bed_pending(frm.fields_dict.room_bed_summary_html.$wrapper, clicked_bed);
+					revert_bed_pending(
+						frm.fields_dict.room_bed_summary_html.$wrapper,
+						clicked_bed
+					);
 				}
 			},
 		});
@@ -494,7 +514,11 @@ frappe.ui.form.on("Patient Visit", {
 				// Payment Mode and Corporate Customer are both hidden - setting
 				// Credit - Corporate here would make that hidden Corporate
 				// Customer mandatory and block saving the admission.
-				if (frm.doc.company_name && !frm.doc.payment_mode && frm.doc.registration_category !== "IP") {
+				if (
+					frm.doc.company_name &&
+					!frm.doc.payment_mode &&
+					frm.doc.registration_category !== "IP"
+				) {
 					frm.set_value("payment_mode", "Credit - Corporate");
 				}
 				calculate_billing_totals(frm);
@@ -583,7 +607,9 @@ function suggest_registration_type(frm, force) {
 	// time typed in; never silently downgraded back to General.
 	const already_emergency = (frm.doc.registration_type || "").startsWith("Emergency");
 	const is_emergency =
-		already_emergency || frm.doc.department_name === "Emergency" || is_after_hours(frm.doc.date, frm.doc.time);
+		already_emergency ||
+		frm.doc.department_name === "Emergency" ||
+		is_after_hours(frm.doc.date, frm.doc.time);
 	frappe.call({
 		method: "metta.metta.doctype.patient_visit.patient_visit.has_prior_visit_of_type",
 		args: { uhin_id: frm.doc.uhin_id, emergency: is_emergency ? 1 : 0 },
@@ -605,7 +631,9 @@ function bed_tile_html(bed) {
 	const is_available = bed.status === "Available";
 	const bg = is_available ? "#28a745" : "#dc3545";
 	return `
-		<div class="bed-tile" data-bed="${frappe.utils.escape_html(bed.bed_no)}" data-available="${is_available}"
+		<div class="bed-tile" data-bed="${frappe.utils.escape_html(
+			bed.bed_no
+		)}" data-available="${is_available}"
 			title="${frappe.utils.escape_html(bed.status)}"
 			style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
 				width:56px; height:56px; margin:4px; border-radius:6px;
@@ -634,8 +662,12 @@ function bed_grid_html(beds) {
 		<div class="bed-grid-body" style="display:none; border:1px solid var(--border-color,#d1d8dd); border-radius:8px; padding:10px; margin-top:6px;">
 			<div style="display:flex; flex-wrap:wrap;">${beds.map(bed_tile_html).join("")}</div>
 			<div style="margin-top:8px; font-size:12px;">
-				<span style="display:inline-block; width:12px; height:12px; background:#28a745; border-radius:3px; margin-right:4px;"></span>${__("Available")}
-				<span style="display:inline-block; width:12px; height:12px; background:#dc3545; border-radius:3px; margin:0 4px 0 16px;"></span>${__("Occupied")}
+				<span style="display:inline-block; width:12px; height:12px; background:#28a745; border-radius:3px; margin-right:4px;"></span>${__(
+					"Available"
+				)}
+				<span style="display:inline-block; width:12px; height:12px; background:#dc3545; border-radius:3px; margin:0 4px 0 16px;"></span>${__(
+					"Occupied"
+				)}
 			</div>
 		</div>
 		<div style="margin-bottom:10px;"></div>`;
@@ -733,7 +765,11 @@ function render_bed_transfer_history(frm) {
 		callback(r) {
 			const rows = r.message || [];
 			if (!rows.length) {
-				$wrapper.html(`<div class="text-muted">${__("No ward/bed transfers recorded for this admission yet.")}</div>`);
+				$wrapper.html(
+					`<div class="text-muted">${__(
+						"No ward/bed transfers recorded for this admission yet."
+					)}</div>`
+				);
 				return;
 			}
 			$wrapper.html(
@@ -743,7 +779,9 @@ function render_bed_transfer_history(frm) {
 					<div style="border-bottom:1px solid var(--border-color,#d1d8dd); padding:8px 0;">
 						<div>
 							<b>${frappe.datetime.str_to_user(row.transferred_on)}</b>
-							&mdash; ${frappe.utils.escape_html(row.from_label)} &rarr; ${frappe.utils.escape_html(row.to_label)}
+							&mdash; ${frappe.utils.escape_html(row.from_label)} &rarr; ${frappe.utils.escape_html(
+							row.to_label
+						)}
 						</div>
 						<div class="text-muted" style="font-size:12px;">
 							${__("By")} ${frappe.utils.escape_html(row.transferred_by || "")}
@@ -764,7 +802,11 @@ function render_bed_transfer_history(frm) {
 // a human actually reads switches to "TDS".
 function update_charity_field_labels(frm, adjustment_type) {
 	const is_increase = adjustment_type === "Increase";
-	frm.set_df_property("charity_amount", "label", is_increase ? __("TDS Amount") : __("Charity Amount"));
+	frm.set_df_property(
+		"charity_amount",
+		"label",
+		is_increase ? __("TDS Amount") : __("Charity Amount")
+	);
 	frm.set_df_property("charity_percent", "label", is_increase ? __("TDS %") : __("Charity %"));
 	frm.refresh_field("charity_amount");
 	frm.refresh_field("charity_percent");
@@ -789,7 +831,8 @@ function sync_charity_amount_from_percent(frm) {
 }
 
 function sync_charity_percent_from_amount(frm) {
-	if (frm._charity_syncing || frm.doc.billing_category !== "General" || !flt(frm.doc.fee_amount)) return false;
+	if (frm._charity_syncing || frm.doc.billing_category !== "General" || !flt(frm.doc.fee_amount))
+		return false;
 	frm._charity_syncing = true;
 	const percent = (flt(frm.doc.charity_amount) / flt(frm.doc.fee_amount)) * 100;
 	frm.set_value("charity_percent", percent).then(() => {
@@ -806,18 +849,22 @@ function calculate_billing_totals(frm) {
 	const adjustment_type =
 		adjustment && adjustment.charity_status === "Active" ? adjustment.adjustment_type : null;
 	update_charity_field_labels(frm, adjustment_type);
-	const raw_percent = ["Charity", "Increase"].includes(adjustment_type) ? flt(frm.doc.charity_percent) : 0;
+	const raw_percent = ["Charity", "Increase"].includes(adjustment_type)
+		? flt(frm.doc.charity_percent)
+		: 0;
 
 	// A hand-typed Charity Amount wins over the percentage-based discount -
 	// never both at once - capped at the fee itself so it can't go negative.
 	// Always a plain non-negative magnitude either way - "Charity" vs
 	// "Increase" is only decided below, at Net Amount.
-	const discount_amount = flt(frm.doc.charity_amount) > 0
-		? Math.min(flt(frm.doc.charity_amount), flt(frm.doc.fee_amount))
-		: (flt(frm.doc.fee_amount) * raw_percent) / 100;
-	const net_amount = adjustment_type === "Increase"
-		? flt(frm.doc.fee_amount) + discount_amount
-		: flt(frm.doc.fee_amount) - discount_amount;
+	const discount_amount =
+		flt(frm.doc.charity_amount) > 0
+			? Math.min(flt(frm.doc.charity_amount), flt(frm.doc.fee_amount))
+			: (flt(frm.doc.fee_amount) * raw_percent) / 100;
+	const net_amount =
+		adjustment_type === "Increase"
+			? flt(frm.doc.fee_amount) + discount_amount
+			: flt(frm.doc.fee_amount) - discount_amount;
 	frm.set_value("discount_amount", discount_amount);
 	frm.set_value("net_amount", net_amount);
 }

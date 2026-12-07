@@ -79,7 +79,9 @@ def _patient_volume(from_date, to_date, is_single_day):
 	delta = None
 	if is_single_day:
 		yesterday = add_days(from_date, -1)
-		delta = frappe.db.count("Patient Registration", filters=[_dt_between("creation", yesterday, yesterday)])
+		delta = frappe.db.count(
+			"Patient Registration", filters=[_dt_between("creation", yesterday, yesterday)]
+		)
 
 	visits = frappe.get_all(
 		"Patient Visit",
@@ -130,7 +132,10 @@ def _clinical_flow(from_date, to_date, doctor):
 
 	seen_pct = round((seen_count / visit_total) * 100) if visit_total else 0
 
-	referral_filters = [_dt_between("consultation_datetime", from_date, to_date), ["referred_to", "is", "set"]]
+	referral_filters = [
+		_dt_between("consultation_datetime", from_date, to_date),
+		["referred_to", "is", "set"],
+	]
 	if doctor:
 		referral_filters.append(["doctor", "=", doctor])
 	referral_count = frappe.db.count("Doctor Consultation", filters=referral_filters)
@@ -186,7 +191,9 @@ def _admission_discharge(from_date, to_date):
 	if discharged_visits:
 		summary_done = set(
 			frappe.get_all(
-				"Discharge Summary", filters={"patient_visit": ["in", discharged_visits]}, pluck="patient_visit"
+				"Discharge Summary",
+				filters={"patient_visit": ["in", discharged_visits]},
+				pluck="patient_visit",
 			)
 		)
 	pending = [v for v in discharged_visits if v not in summary_done]
@@ -360,7 +367,9 @@ def _stock_value(warehouse=None):
 
 
 def _low_stock_count(warehouse=None):
-	reorder_rows = frappe.get_all("Item Reorder Level", fields=["parent as item", "warehouse", "reorder_level"])
+	reorder_rows = frappe.get_all(
+		"Item Reorder Level", fields=["parent as item", "warehouse", "reorder_level"]
+	)
 	reorder_map = {}
 	for r in reorder_rows:
 		reorder_map[(r.item, r.warehouse)] = flt(r.reorder_level)
@@ -368,7 +377,9 @@ def _low_stock_count(warehouse=None):
 	balance_filters = {"actual_qty": [">", 0]}
 	if warehouse:
 		balance_filters["warehouse"] = warehouse
-	balances = frappe.get_all("Stock Balance", filters=balance_filters, fields=["item", "warehouse", "actual_qty"])
+	balances = frappe.get_all(
+		"Stock Balance", filters=balance_filters, fields=["item", "warehouse", "actual_qty"]
+	)
 
 	# Stock Balance is autonamed "{item}-{warehouse}" - build that same name
 	# for each qualifying row so the frontend can drill down with a plain
@@ -420,9 +431,13 @@ def _consumption(from_date, to_date, warehouse):
 	by_location = {}
 	if issues:
 		wh_by_issue = {i.name: i.warehouse for i in issues}
-		wh_types = {w.name: w.warehouse_type for w in frappe.get_all("Warehouse", fields=["name", "warehouse_type"])}
+		wh_types = {
+			w.name: w.warehouse_type for w in frappe.get_all("Warehouse", fields=["name", "warehouse_type"])
+		}
 		items = frappe.get_all(
-			"Material Issue Item", filters={"parent": ["in", [i.name for i in issues]]}, fields=["parent", "qty"]
+			"Material Issue Item",
+			filters={"parent": ["in", [i.name for i in issues]]},
+			fields=["parent", "qty"],
 		)
 		for it in items:
 			total_qty += flt(it.qty)
@@ -445,7 +460,9 @@ def _top_suppliers(from_date, to_date):
 	today = getdate(nowdate())
 	by_supplier = {}
 	for b in bills:
-		row = by_supplier.setdefault(b.supplier, {"supplier": b.supplier, "orders": 0, "spend": 0.0, "due": 0.0, "overdue": False})
+		row = by_supplier.setdefault(
+			b.supplier, {"supplier": b.supplier, "orders": 0, "spend": 0.0, "due": 0.0, "overdue": False}
+		)
 		row["orders"] += 1
 		row["spend"] += flt(b.total_amount)
 		row["due"] += flt(b.balance_due)
@@ -460,7 +477,9 @@ def _top_suppliers(from_date, to_date):
 			status = "Partially Paid"
 		else:
 			status = "Paid"
-		rows.append({"supplier": row["supplier"], "orders": row["orders"], "spend": row["spend"], "status": status})
+		rows.append(
+			{"supplier": row["supplier"], "orders": row["orders"], "spend": row["spend"], "status": status}
+		)
 	rows.sort(key=lambda r: r["spend"], reverse=True)
 	return rows[:8]
 

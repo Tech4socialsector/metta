@@ -17,7 +17,11 @@ frappe.ui.form.on("Item", {
 		// Item Type is derived straight from Group now (mirrors
 		// ITEM_TYPE_BY_GROUP in item.py) - set live here so the right
 		// sections show immediately, not just after the next save.
-		const item_type_by_group = { "Pharmacy Store": "Medicine", "General Store": "Consumable", Service: "Service" };
+		const item_type_by_group = {
+			"Pharmacy Store": "Medicine",
+			"General Store": "Consumable",
+			Service: "Service",
+		};
 		frm.set_value("item_type", item_type_by_group[frm.doc.item_group] || "");
 	},
 	item_type(frm) {
@@ -31,7 +35,12 @@ frappe.ui.form.on("Item", {
 			"standard_purchase_rate",
 			"rack_location",
 		];
-		const medicine_fields = ["manufacturer", "hsn_code", "gst_percent", "chemical_composition"];
+		const medicine_fields = [
+			"manufacturer",
+			"hsn_code",
+			"gst_percent",
+			"chemical_composition",
+		];
 		const service_fields = ["department"];
 
 		const keep =

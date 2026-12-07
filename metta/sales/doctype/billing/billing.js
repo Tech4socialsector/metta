@@ -40,8 +40,12 @@ frappe.ui.form.on("Billing", {
 		// line under each ID - needed since Patient Visit's title (patient
 		// name) would otherwise be the only thing shown while searching,
 		// making same-named patients indistinguishable.
-		frm.set_query("op_id", () => ({ query: "metta.sales.doctype.billing.billing.op_id_query" }));
-		frm.set_query("ip_id", () => ({ query: "metta.sales.doctype.billing.billing.ip_id_query" }));
+		frm.set_query("op_id", () => ({
+			query: "metta.sales.doctype.billing.billing.op_id_query",
+		}));
+		frm.set_query("ip_id", () => ({
+			query: "metta.sales.doctype.billing.billing.ip_id_query",
+		}));
 		// Once something's picked though, Patient Visit's doctype-wide "show
 		// title instead of ID" setting would replace the input's own display
 		// with the patient's name - overridden just for these two fields, to
@@ -60,7 +64,12 @@ frappe.ui.form.on("Billing", {
 		const show_id_not_title = function (value) {
 			value = this.value || value;
 			const doc = this.doc || (this.frm && this.frm.doc);
-			const display_value = frappe.format(value, this.df, { no_icon: true, inline: true, label: value }, doc);
+			const display_value = frappe.format(
+				value,
+				this.df,
+				{ no_icon: true, inline: true, label: value },
+				doc
+			);
 			if (this.disp_area) $(this.disp_area).html(display_value);
 		};
 		frm.fields_dict.op_id.set_disp_area = show_id_not_title;
@@ -68,7 +77,9 @@ frappe.ui.form.on("Billing", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Billing Receipt", { title: __("Patient Bill") }));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Billing Receipt", { title: __("Patient Bill") })
+			);
 		}
 
 		// An existing bill saved before OP ID / IP ID existed only has
@@ -77,9 +88,15 @@ frappe.ui.form.on("Billing", {
 		if (frm.doc.patient && !frm.doc.op_id && !frm.doc.ip_id) {
 			if (frm.doc.registration_category === "IP") {
 				frm.set_value("ip_id", frm.doc.patient);
-				frappe.db.get_value("Patient Visit", frm.doc.patient, "converted_from_registration", (r) => {
-					if (r && r.converted_from_registration) frm.set_value("op_id", r.converted_from_registration);
-				});
+				frappe.db.get_value(
+					"Patient Visit",
+					frm.doc.patient,
+					"converted_from_registration",
+					(r) => {
+						if (r && r.converted_from_registration)
+							frm.set_value("op_id", r.converted_from_registration);
+					}
+				);
 			} else {
 				frm.set_value("op_id", frm.doc.patient);
 			}
@@ -120,7 +137,10 @@ frappe.ui.form.on("Billing", {
 		if (frm.doc.patient && !frm._advance_balance) {
 			frappe.call({
 				method: "metta.sales.doctype.patient_advance.patient_advance.get_advance_balance",
-				args: { patient_visit: frm.doc.patient, exclude_billing: advance_exclude_billing(frm) },
+				args: {
+					patient_visit: frm.doc.patient,
+					exclude_billing: advance_exclude_billing(frm),
+				},
 				callback(r) {
 					frm._advance_balance = r.message || null;
 					add_advance_button(frm);
@@ -237,7 +257,10 @@ frappe.ui.form.on("Billing", {
 		suggest_registration_charity(frm);
 		frappe.call({
 			method: "metta.sales.doctype.patient_advance.patient_advance.get_advance_balance",
-			args: { patient_visit: frm.doc.patient, exclude_billing: advance_exclude_billing(frm) },
+			args: {
+				patient_visit: frm.doc.patient,
+				exclude_billing: advance_exclude_billing(frm),
+			},
 			callback(r) {
 				frm._advance_balance = r.message || null;
 				add_advance_button(frm);
@@ -339,7 +362,14 @@ frappe.ui.form.on("Sales Bill Item", {
 		frappe.db.get_value(
 			"Item",
 			row.item,
-			["unit_of_measure", "standard_selling_rate", "gst_percent", "item_name", "item_type", "has_batch"],
+			[
+				"unit_of_measure",
+				"standard_selling_rate",
+				"gst_percent",
+				"item_name",
+				"item_type",
+				"has_batch",
+			],
 			(r) => {
 				frappe.model.set_value(cdt, cdn, "uom", r.unit_of_measure || "");
 				frappe.model.set_value(cdt, cdn, "gst_percent", flt(r.gst_percent));
@@ -454,7 +484,9 @@ function allocate_batches_for_row(frm, cdt, cdn, warehouse) {
 					calculate_amount(frm, new_row.doctype, new_row.name);
 				});
 				frm.refresh_field(current_row.parentfield);
-				const summary = allocations.map((a) => `${a.qty} @ ${format_currency(a.rate)} (${a.batch})`).join(", ");
+				const summary = allocations
+					.map((a) => `${a.qty} @ ${format_currency(a.rate)} (${a.batch})`)
+					.join(", ");
 				frappe.show_alert({
 					message: __("{0} split across {1} batches - {2}", [
 						current_row.item,
@@ -484,9 +516,17 @@ function calculate_amount(frm, cdt, cdn) {
 // what a human actually reads switches to "TDS".
 function update_charity_field_labels(frm, adjustment_type) {
 	const is_increase = adjustment_type === "Increase";
-	frm.set_df_property("charity_amount", "label", is_increase ? __("TDS Amount") : __("Charity Amount"));
+	frm.set_df_property(
+		"charity_amount",
+		"label",
+		is_increase ? __("TDS Amount") : __("Charity Amount")
+	);
 	frm.set_df_property("charity_percent", "label", is_increase ? __("TDS %") : __("Charity %"));
-	frm.set_df_property("charity_scope", "label", is_increase ? __("Apply TDS To") : __("Apply Charity To"));
+	frm.set_df_property(
+		"charity_scope",
+		"label",
+		is_increase ? __("Apply TDS To") : __("Apply Charity To")
+	);
 	frm.refresh_field("charity_amount");
 	frm.refresh_field("charity_percent");
 	frm.refresh_field("charity_scope");
@@ -561,7 +601,9 @@ function calculate_totals(frm) {
 	// every call, so a plain non-zero check would misread its own last output
 	// as a manual entry and freeze it instead of letting it keep tracking
 	// Charity % as items are added/edited.
-	const manual_charity_amount = frm.doc.charity_amount_is_manual ? flt(frm.doc.charity_amount) : 0;
+	const manual_charity_amount = frm.doc.charity_amount_is_manual
+		? flt(frm.doc.charity_amount)
+		: 0;
 	let charity_amount;
 	if (manual_charity_amount) {
 		// Capped at whichever total this Charity is scoped to, so it can
@@ -580,7 +622,9 @@ function calculate_totals(frm) {
 		charity_amount = flt((charity_base * raw_percent) / 100, 2);
 	}
 	const payable_amount =
-		adjustment_type === "Increase" ? flt(net_amount + charity_amount, 2) : flt(net_amount - charity_amount, 2);
+		adjustment_type === "Increase"
+			? flt(net_amount + charity_amount, 2)
+			: flt(net_amount - charity_amount, 2);
 	frm.set_value("total_pharmacy_amount", pharmacy_total);
 	frm.set_value("total_service_amount", service_total);
 	frm.set_value("net_amount", net_amount);
@@ -675,7 +719,10 @@ function add_advance_button(frm) {
 	frm.add_custom_button(__("Auto-apply Advance"), () => {
 		frappe.call({
 			method: "metta.sales.doctype.patient_advance.patient_advance.get_advance_balance",
-			args: { patient_visit: frm.doc.patient, exclude_billing: advance_exclude_billing(frm) },
+			args: {
+				patient_visit: frm.doc.patient,
+				exclude_billing: advance_exclude_billing(frm),
+			},
 			callback(r) {
 				frm._advance_balance = r.message || null;
 				frm.doc.advance_adjusted_is_manual = 0;
@@ -723,9 +770,10 @@ function show_advance_low_balance_indicator(frm, balance) {
 	// removes the text right away.
 	const warning =
 		balance && balance.is_low
-			? `<span class="text-danger"><strong>${__("Advance {0}% used — ask the patient's relative to pay more advance.", [
-					Math.round(balance.percent_used),
-			  ])}</strong></span>`
+			? `<span class="text-danger"><strong>${__(
+					"Advance {0}% used — ask the patient's relative to pay more advance.",
+					[Math.round(balance.percent_used)]
+			  )}</strong></span>`
 			: "";
 	frm.set_df_property("advance_available", "description", warning);
 	frm.refresh_field("advance_available");
@@ -812,7 +860,10 @@ function offer_pending_consultations(frm) {
 				// first one to recover the name back out is safe - simpler
 				// than a Link field, which would just re-show the same list
 				// this button already fetched.
-				const option_for = (c) => `${c.name} - ${frappe.datetime.str_to_user(c.consultation_datetime)} - ${c.doctor}`;
+				const option_for = (c) =>
+					`${c.name} - ${frappe.datetime.str_to_user(c.consultation_datetime)} - ${
+						c.doctor
+					}`;
 				frm.add_custom_button(__("Load Prescribed Items..."), () => {
 					const dialog = new frappe.ui.Dialog({
 						title: __("Which consultation?"),
@@ -851,8 +902,8 @@ function render_item_search(frm, opts) {
 						"Item Name"
 					)}</label>
 					<input type="text" class="form-control ${css_prefix}-item-search" placeholder="${__(
-						"Search item..."
-					)}" autocomplete="off">
+		"Search item..."
+	)}" autocomplete="off">
 					<div class="${css_prefix}-item-results" style="display:none; position:absolute; z-index:50; background:var(--fg-color,#fff); border:1px solid var(--border-color,#d1d8dd); width:100%; max-height:260px; overflow:auto; box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
 				</div>
 				<div style="width:100px;">
@@ -902,7 +953,9 @@ function render_item_search(frm, opts) {
 	const render_results = (rows) => {
 		current_rows = rows || [];
 		if (!current_rows.length) {
-			$results.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`).show();
+			$results
+				.html(`<div class="text-muted" style="padding:8px;">${__("No matches")}</div>`)
+				.show();
 			return;
 		}
 		const avail_col = show_avail_qty ? `<th class="text-right">${__("Avail. Qty")}</th>` : "";
@@ -919,7 +972,9 @@ function render_item_search(frm, opts) {
 					${current_rows
 						.map((r, i) => {
 							const avail_cell = show_avail_qty
-								? `<td class="text-right" style="${r.avail_qty === 0 ? "color:#dc3545;" : ""}">${r.avail_qty}</td>`
+								? `<td class="text-right" style="${
+										r.avail_qty === 0 ? "color:#dc3545;" : ""
+								  }">${r.avail_qty}</td>`
 								: "";
 							return `
 						<tr class="${css_prefix}-item-row" data-idx="${i}" style="cursor:pointer;">
@@ -1019,9 +1074,11 @@ function render_item_search(frm, opts) {
 					// set_value is async - maybe_allocate_batches' own guard
 					// (skip if batch_no is already set) would otherwise see
 					// the stale pre-fetched value and bail out immediately.
-					frappe.model.set_value(new_row.doctype, new_row.name, "batch_no", "").then(() => {
-						maybe_allocate_batches(frm, new_row.doctype, new_row.name);
-					});
+					frappe.model
+						.set_value(new_row.doctype, new_row.name, "batch_no", "")
+						.then(() => {
+							maybe_allocate_batches(frm, new_row.doctype, new_row.name);
+						});
 				}
 
 				selected = null;
@@ -1103,7 +1160,7 @@ function load_consultation_items(frm, consultation) {
 			// here, using the already-cached balance rather than refetching it.
 			frm.clear_custom_buttons();
 			add_advance_button(frm);
-				calculate_totals(frm);
+			calculate_totals(frm);
 		},
 	});
 }

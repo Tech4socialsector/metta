@@ -9,7 +9,9 @@ frappe.ui.form.on("Purchase Bill", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Purchase Bill Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Purchase Bill Print")
+			);
 		}
 		if (frm.is_new() && !frm.doc.entered_by) {
 			frm.set_value("entered_by", frappe.session.user);
@@ -106,7 +108,9 @@ function show_approve_reject_buttons(frm) {
 	// The real gate is server-side (validate_can_approve) - this just avoids
 	// showing a button that would only error out for someone without the
 	// role, like Account Staff who created the bill.
-	const can_approve = frappe.user_roles.includes("Purchase Approver") || frappe.user_roles.includes("System Manager");
+	const can_approve =
+		frappe.user_roles.includes("Purchase Approver") ||
+		frappe.user_roles.includes("System Manager");
 	if (!can_approve) return;
 
 	frm.add_custom_button(__("Approve"), () => {
@@ -133,7 +137,9 @@ function show_approve_reject_buttons(frm) {
 function show_cancel_approval_button(frm) {
 	if (frm.doc.docstatus !== 1 || frm.doc.status !== "Approved") return;
 
-	const can_approve = frappe.user_roles.includes("Purchase Approver") || frappe.user_roles.includes("System Manager");
+	const can_approve =
+		frappe.user_roles.includes("Purchase Approver") ||
+		frappe.user_roles.includes("System Manager");
 	if (!can_approve) return;
 
 	// Undoes just the approval (reverses the stock it added, back to Pending
@@ -142,7 +148,9 @@ function show_cancel_approval_button(frm) {
 	// if the whole bill needs to be voided, not just the approval.
 	frm.add_custom_button(__("Cancel Approval"), () => {
 		frappe.confirm(
-			__("This reverses the stock that was added and puts the bill back to Pending Approval. Continue?"),
+			__(
+				"This reverses the stock that was added and puts the bill back to Pending Approval. Continue?"
+			),
 			() => frm.call("cancel_approval").then(() => frm.reload_doc())
 		);
 	});
@@ -216,7 +224,12 @@ function calculate_amount(frm, cdt, cdn) {
 	frappe.model.set_value(cdt, cdn, "cgst_amount", cgst_amount);
 	frappe.model.set_value(cdt, cdn, "sgst_rate", flt(row.gst_percent) / 2);
 	frappe.model.set_value(cdt, cdn, "sgst_amount", sgst_amount);
-	frappe.model.set_value(cdt, cdn, "total_amount", flt(taxable_value + cgst_amount + sgst_amount + igst_amount, 2));
+	frappe.model.set_value(
+		cdt,
+		cdn,
+		"total_amount",
+		flt(taxable_value + cgst_amount + sgst_amount + igst_amount, 2)
+	);
 
 	// Selling side - what the hospital will charge the patient per
 	// tablet/unit, previewed here so Selling Rate never has to be typed a
@@ -230,13 +243,20 @@ function calculate_amount(frm, cdt, cdn) {
 	// Bill time, lands exactly back on MRP.
 	frappe.model.set_value(cdt, cdn, "selling_gst_percent", flt(row.gst_percent));
 	const pack_selling_price = flt(row.packing_mrp) / (1 + flt(row.gst_percent) / 100);
-	const single_tablet_price = flt(row.packing) ? flt(pack_selling_price / flt(row.packing), 2) : 0;
+	const single_tablet_price = flt(row.packing)
+		? flt(pack_selling_price / flt(row.packing), 2)
+		: 0;
 	const selling_gst_amount = flt((single_tablet_price * flt(row.gst_percent)) / 100, 2);
 	frappe.model.set_value(cdt, cdn, "single_tablet_price", single_tablet_price);
 	frappe.model.set_value(cdt, cdn, "selling_gst_amount", selling_gst_amount);
 	frappe.model.set_value(cdt, cdn, "selling_cgst_amount", flt(selling_gst_amount / 2, 2));
 	frappe.model.set_value(cdt, cdn, "selling_sgst_amount", flt(selling_gst_amount / 2, 2));
-	frappe.model.set_value(cdt, cdn, "final_selling_price", flt(single_tablet_price + selling_gst_amount, 2));
+	frappe.model.set_value(
+		cdt,
+		cdn,
+		"final_selling_price",
+		flt(single_tablet_price + selling_gst_amount, 2)
+	);
 
 	calculate_totals(frm);
 }

@@ -40,8 +40,7 @@ frappe.ui.form.on("Doctor Consultation", {
 		if (!frm.is_new()) {
 			frm.add_custom_button(__("Print Prescription"), () => {
 				frappe.call({
-					method:
-						"metta.metta.doctype.doctor_consultation.doctor_consultation.get_prescription_html",
+					method: "metta.metta.doctype.doctor_consultation.doctor_consultation.get_prescription_html",
 					args: { consultation: frm.doc.name },
 					callback(r) {
 						if (!r.message) return;
@@ -84,11 +83,13 @@ frappe.ui.form.on("Doctor Consultation", {
 			const roles = frappe.user_roles || [];
 			const has_billable_items =
 				(frm.doc.prescribed_items || []).length || (frm.doc.suggested_tests || []).length;
-			if ((roles.includes("Billing Staff") || roles.includes("System Manager")) && has_billable_items) {
+			if (
+				(roles.includes("Billing Staff") || roles.includes("System Manager")) &&
+				has_billable_items
+			) {
 				frm.add_custom_button(__("Bill"), () => {
 					frappe.call({
-						method:
-							"metta.sales.doctype.billing.billing.get_billing_items_for_consultation",
+						method: "metta.sales.doctype.billing.billing.get_billing_items_for_consultation",
 						args: { consultation: frm.doc.name },
 						callback(r) {
 							if (!r.message) return;
@@ -111,8 +112,8 @@ frappe.ui.form.on("Doctor Consultation", {
 								data.pharmacy_items.length && data.service_items.length
 									? "Mixed"
 									: data.pharmacy_items.length
-										? "Pharmacy"
-										: "Service";
+									? "Pharmacy"
+									: "Service";
 							frappe.new_doc("Billing", {
 								doctor_consultation: frm.doc.name,
 								patient: data.patient,
@@ -125,7 +126,7 @@ frappe.ui.form.on("Doctor Consultation", {
 							});
 						},
 					});
-			}).addClass("btn-primary");
+				}).addClass("btn-primary");
 			}
 
 			// Suggested tests become lab tests automatically when the consultation
@@ -176,7 +177,9 @@ function show_vitals_popup(frm) {
 			const row = (label, value) => `
 				<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border-color,#d1d8dd);">
 					<span class="text-muted">${label}</span>
-					<span><b>${frappe.utils.escape_html(value != null && value !== "" ? String(value) : "—")}</b></span>
+					<span><b>${frappe.utils.escape_html(
+						value != null && value !== "" ? String(value) : "—"
+					)}</b></span>
 				</div>`;
 
 			const bmi_display = vitals.bmi ? `${vitals.bmi} (${vitals.bmi_category || ""})` : "";
@@ -219,7 +222,9 @@ function check_vitals_status(frm) {
 				// the nurse hasn't recorded them yet.
 				frappe.show_alert(
 					{
-						message: __("Vitals not recorded yet by the nurse for this patient - you can still proceed."),
+						message: __(
+							"Vitals not recorded yet by the nurse for this patient - you can still proceed."
+						),
 						indicator: "orange",
 					},
 					7
@@ -247,7 +252,9 @@ function render_lab_reports(frm) {
 function render_patient_history(frm) {
 	const $wrapper = frm.fields_dict.patient_history_html.$wrapper;
 	if (!frm.doc.patient_consultation) {
-		$wrapper.html(`<div class="text-muted">${__("Pick a Visit to see this patient's history.")}</div>`);
+		$wrapper.html(
+			`<div class="text-muted">${__("Pick a Visit to see this patient's history.")}</div>`
+		);
 		return;
 	}
 
@@ -257,17 +264,33 @@ function render_patient_history(frm) {
 		callback(r) {
 			const rows = r.message || [];
 			if (!rows.length) {
-				$wrapper.html(`<div class="text-muted">${__("No earlier visits on record for this patient.")}</div>`);
+				$wrapper.html(
+					`<div class="text-muted">${__(
+						"No earlier visits on record for this patient."
+					)}</div>`
+				);
 				return;
 			}
 			$wrapper.html(
 				rows
 					.map((row) => {
 						const meds = (row.prescribed_items || [])
-							.map((p) => `${frappe.utils.escape_html(p.item_name || "")} (${frappe.utils.escape_html(p.dosage || "")}, ${frappe.utils.escape_html(p.duration || "")})`)
+							.map(
+								(p) =>
+									`${frappe.utils.escape_html(
+										p.item_name || ""
+									)} (${frappe.utils.escape_html(
+										p.dosage || ""
+									)}, ${frappe.utils.escape_html(p.duration || "")})`
+							)
 							.join(", ");
 						const tests = (row.suggested_tests || [])
-							.map((t) => `${frappe.utils.escape_html(t.item_name || "")} (${frappe.utils.escape_html(t.test_type || "")})`)
+							.map(
+								(t) =>
+									`${frappe.utils.escape_html(
+										t.item_name || ""
+									)} (${frappe.utils.escape_html(t.test_type || "")})`
+							)
 							.join(", ");
 						// Shows the actual result once Reported, so the doctor doesn't
 						// have to separately open the Diagnostic Test to see it - just
@@ -275,18 +298,44 @@ function render_patient_history(frm) {
 						const diagnostic_tests = (row.diagnostic_tests || [])
 							.map((d) =>
 								d.status === "Reported"
-									? `${frappe.utils.escape_html(d.item_name || "")}: ${frappe.utils.escape_html(d.result || "")}`
-									: `${frappe.utils.escape_html(d.item_name || "")} (${frappe.utils.escape_html(d.status || "")})`
+									? `${frappe.utils.escape_html(
+											d.item_name || ""
+									  )}: ${frappe.utils.escape_html(d.result || "")}`
+									: `${frappe.utils.escape_html(
+											d.item_name || ""
+									  )} (${frappe.utils.escape_html(d.status || "")})`
 							)
 							.join(", ");
 						return `
 							<div style="border-bottom:1px solid var(--border-color,#d1d8dd); padding:8px 0;">
-								<div><b>${frappe.datetime.str_to_user(row.consultation_datetime)}</b> - ${frappe.utils.escape_html(row.doctor)}</div>
-								${row.diagnosis ? `<div><b>${__("Diagnosis")}:</b> ${frappe.utils.escape_html(row.diagnosis)}</div>` : ""}
-								${row.clinical_notes ? `<div><b>${__("Clinical Notes")}:</b> ${frappe.utils.escape_html(row.clinical_notes)}</div>` : ""}
+								<div><b>${frappe.datetime.str_to_user(row.consultation_datetime)}</b> - ${frappe.utils.escape_html(
+							row.doctor
+						)}</div>
+								${
+									row.diagnosis
+										? `<div><b>${__(
+												"Diagnosis"
+										  )}:</b> ${frappe.utils.escape_html(row.diagnosis)}</div>`
+										: ""
+								}
+								${
+									row.clinical_notes
+										? `<div><b>${__(
+												"Clinical Notes"
+										  )}:</b> ${frappe.utils.escape_html(
+												row.clinical_notes
+										  )}</div>`
+										: ""
+								}
 								${meds ? `<div class="text-muted">${__("Prescribed")}: ${meds}</div>` : ""}
 								${tests ? `<div class="text-muted">${__("Tests Suggested")}: ${tests}</div>` : ""}
-								${diagnostic_tests ? `<div class="text-muted">${__("Test Results")}: ${diagnostic_tests}</div>` : ""}
+								${
+									diagnostic_tests
+										? `<div class="text-muted">${__(
+												"Test Results"
+										  )}: ${diagnostic_tests}</div>`
+										: ""
+								}
 							</div>`;
 					})
 					.join("")
@@ -310,7 +359,9 @@ function render_prescription_item_search(frm) {
 					<div class="rx-item-results" style="display:none; position:absolute; z-index:50; background:var(--fg-color,#fff); border:1px solid var(--border-color,#d1d8dd); width:100%; max-height:260px; overflow:auto; box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
 				</div>
 				<div style="width:110px;">
-					<label class="control-label" style="display:block; font-size:12px; margin-bottom:2px;">${__("Dosage")}</label>
+					<label class="control-label" style="display:block; font-size:12px; margin-bottom:2px;">${__(
+						"Dosage"
+					)}</label>
 					<select class="form-control rx-item-dosage">
 						<option value=""></option>
 						<option value="1-0-0">1-0-0</option>
@@ -348,7 +399,13 @@ function render_prescription_item_search(frm) {
 		if (!current_rows[idx]) return;
 		selected = current_rows[idx];
 		$search.val(selected.item_name);
-		$selectedNote.text(__("Selected: {0} ({1}) - Warehouse: {2}", [selected.item_name, selected.item_code, selected.warehouse]));
+		$selectedNote.text(
+			__("Selected: {0} ({1}) - Warehouse: {2}", [
+				selected.item_name,
+				selected.item_code,
+				selected.warehouse,
+			])
+		);
 		$results.hide();
 		$dosage.trigger("focus");
 	};
@@ -356,7 +413,13 @@ function render_prescription_item_search(frm) {
 	const render_results = (rows) => {
 		current_rows = rows || [];
 		if (!current_rows.length) {
-			$results.html(`<div class="text-muted" style="padding:8px;">${__("No matches in stock")}</div>`).show();
+			$results
+				.html(
+					`<div class="text-muted" style="padding:8px;">${__(
+						"No matches in stock"
+					)}</div>`
+				)
+				.show();
 			return;
 		}
 		const header = `
@@ -389,8 +452,7 @@ function render_prescription_item_search(frm) {
 
 	const do_search = frappe.utils.debounce((term) => {
 		frappe.call({
-			method:
-				"metta.metta.doctype.doctor_consultation.doctor_consultation.search_pharmacy_items_for_prescription",
+			method: "metta.metta.doctype.doctor_consultation.doctor_consultation.search_pharmacy_items_for_prescription",
 			args: { search_term: term },
 			callback(r) {
 				render_results(r.message);
@@ -478,7 +540,13 @@ function render_suggested_test_search(frm) {
 	const render_results = (rows) => {
 		current_rows = rows || [];
 		if (!current_rows.length) {
-			$results.html(`<div class="text-muted" style="padding:8px;">${__("No matching test/service found")}</div>`).show();
+			$results
+				.html(
+					`<div class="text-muted" style="padding:8px;">${__(
+						"No matching test/service found"
+					)}</div>`
+				)
+				.show();
 			return;
 		}
 		$results

@@ -11,7 +11,9 @@ frappe.ui.form.on("Purchase Receipt", {
 	},
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Purchase Receipt Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Purchase Receipt Print")
+			);
 		}
 		show_get_items_button(frm);
 		show_create_document_button(frm);
@@ -55,9 +57,10 @@ function show_get_items_button(frm) {
 				rows.forEach((row) => frm.add_child("items", row));
 				frm.refresh_field("items");
 				frappe.show_alert({
-					message: __("{0} item(s) pulled in - fill in Batch No, Expiry Date and confirm Packing/No of Unit.", [
-						rows.length,
-					]),
+					message: __(
+						"{0} item(s) pulled in - fill in Batch No, Expiry Date and confirm Packing/No of Unit.",
+						[rows.length]
+					),
 					indicator: "green",
 				});
 			},
@@ -74,8 +77,7 @@ function show_create_document_button(frm) {
 
 	Promise.all([
 		frappe.call({
-			method:
-				"metta.purchase_order.doctype.quality_inspection.quality_inspection.get_existing_inspection_for_purchase_receipt",
+			method: "metta.purchase_order.doctype.quality_inspection.quality_inspection.get_existing_inspection_for_purchase_receipt",
 			args: { purchase_receipt: frm.doc.name },
 		}),
 		frappe.call({
@@ -105,8 +107,10 @@ function show_create_document_button(frm) {
 		// actually create, rather than letting them pick one and hit a
 		// permission error.
 		const options = [];
-		if (!existingQI && frappe.model.can_create("Quality Inspection")) options.push("Quality Inspection");
-		if (!existingBill && frm.doc.docstatus === 1 && frappe.model.can_create("Purchase Bill")) options.push("Purchase Bill");
+		if (!existingQI && frappe.model.can_create("Quality Inspection"))
+			options.push("Quality Inspection");
+		if (!existingBill && frm.doc.docstatus === 1 && frappe.model.can_create("Purchase Bill"))
+			options.push("Purchase Bill");
 		if (!options.length) return;
 
 		frm.add_custom_button(__("Create Follow-up Document"), () => {
@@ -165,24 +169,27 @@ function create_purchase_bill(frm) {
 		args: { purchase_receipt: frm.doc.name },
 		callback(r) {
 			const rows = r.message || [];
-			frappe.new_doc("Purchase Bill", {
-				supplier: frm.doc.supplier,
-				purchase_receipt: frm.doc.name,
-			}).then(() => {
-				const new_frm = cur_frm;
-				if (rows.length) {
-					new_frm.clear_table("items");
-					rows.forEach((row) => new_frm.add_child("items", row));
-					new_frm.refresh_field("items");
-					new_frm.dirty();
-				}
-				frappe.show_alert({
-					message: __("{0} item(s) pulled in - fill in the supplier's Invoice No and Date, then Save.", [
-						rows.length,
-					]),
-					indicator: "green",
+			frappe
+				.new_doc("Purchase Bill", {
+					supplier: frm.doc.supplier,
+					purchase_receipt: frm.doc.name,
+				})
+				.then(() => {
+					const new_frm = cur_frm;
+					if (rows.length) {
+						new_frm.clear_table("items");
+						rows.forEach((row) => new_frm.add_child("items", row));
+						new_frm.refresh_field("items");
+						new_frm.dirty();
+					}
+					frappe.show_alert({
+						message: __(
+							"{0} item(s) pulled in - fill in the supplier's Invoice No and Date, then Save.",
+							[rows.length]
+						),
+						indicator: "green",
+					});
 				});
-			});
 		},
 	});
 }
@@ -221,8 +228,7 @@ frappe.ui.form.on("Purchase Receipt Item", {
 		// convenience - still just a starting point, not a lock; change it
 		// for a genuinely new delivery with its own new batch number.
 		frappe.call({
-			method:
-				"metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
+			method: "metta.purchase_order.doctype.purchase_receipt.purchase_receipt.get_latest_batch_for_item",
 			args: { item: row.item },
 			callback(r) {
 				const batch = r.message;
@@ -270,8 +276,7 @@ function find_and_fill_quality_inspection(frm, cdt, cdn) {
 	if (frm.is_new() || !row.item || !row.batch_no) return;
 
 	frappe.call({
-		method:
-			"metta.purchase_order.doctype.purchase_receipt.purchase_receipt.find_matching_quality_inspection",
+		method: "metta.purchase_order.doctype.purchase_receipt.purchase_receipt.find_matching_quality_inspection",
 		args: {
 			purchase_receipt: frm.doc.name,
 			item: row.item,

@@ -13,7 +13,9 @@ const STATUS_COLORS = {
 frappe.ui.form.on("Nurse Interventions", {
 	refresh(frm) {
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("Print"), () => metta.print_preview.show(frm, "Nurse Interventions Print"));
+			frm.add_custom_button(__("Print"), () =>
+				metta.print_preview.show(frm, "Nurse Interventions Print")
+			);
 		}
 
 		Object.keys(STATUS_COLORS).forEach((fieldname) => colour_status_field(frm, fieldname));
@@ -60,7 +62,13 @@ function colour_status_field(frm, fieldname) {
 
 	const colors = (STATUS_COLORS[fieldname] || {})[frm.doc[fieldname]];
 	if (!colors) {
-		$target.css({ background: "", color: "", "font-weight": "", "border-radius": "", padding: "" });
+		$target.css({
+			background: "",
+			color: "",
+			"font-weight": "",
+			"border-radius": "",
+			padding: "",
+		});
 		return;
 	}
 	$target.css({

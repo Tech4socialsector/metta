@@ -173,8 +173,18 @@ class PurchaseAnalysis {
 			fieldtype: "Date",
 			reqd: 1,
 		});
-		this.supplier_field = field({ fieldname: "supplier", label: __("Supplier"), fieldtype: "Link", options: "Supplier" });
-		this.item_field = field({ fieldname: "item", label: __("Item"), fieldtype: "Link", options: "Item" });
+		this.supplier_field = field({
+			fieldname: "supplier",
+			label: __("Supplier"),
+			fieldtype: "Link",
+			options: "Supplier",
+		});
+		this.item_field = field({
+			fieldname: "item",
+			label: __("Item"),
+			fieldtype: "Link",
+			options: "Item",
+		});
 
 		const button_wrap = $(`<div></div>`).appendTo(filter_row);
 		$(`<button class="btn btn-primary btn-sm">${__("Generate")}</button>`)
@@ -185,26 +195,41 @@ class PurchaseAnalysis {
 	make_quick_range_buttons() {
 		const wrap = $(`<div style="margin-bottom: 15px;"></div>`).appendTo(this.page.body);
 		const btn = (label, fn) =>
-			$(`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`)
+			$(
+				`<button class="btn btn-default btn-xs" style="margin-right: 6px;">${label}</button>`
+			)
 				.appendTo(wrap)
 				.on("click", () => fn().then(() => this.generate()));
 
-		btn(__("Today"), () => this.set_range(frappe.datetime.get_today(), frappe.datetime.get_today()));
-		btn(__("This Week"), () => this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end()));
-		btn(__("This Month"), () => this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end()));
+		btn(__("Today"), () =>
+			this.set_range(frappe.datetime.get_today(), frappe.datetime.get_today())
+		);
+		btn(__("This Week"), () =>
+			this.set_range(frappe.datetime.week_start(), frappe.datetime.week_end())
+		);
+		btn(__("This Month"), () =>
+			this.set_range(frappe.datetime.month_start(), frappe.datetime.month_end())
+		);
 	}
 
 	set_range(from_date, to_date) {
 		// set_value() is async (goes through frappe.run_serially) - Generate
 		// must wait on this or it reads the fields' old (still empty) value
 		// and wrongly warns to set both dates.
-		return Promise.all([this.from_date_field.set_value(from_date), this.to_date_field.set_value(to_date)]);
+		return Promise.all([
+			this.from_date_field.set_value(from_date),
+			this.to_date_field.set_value(to_date),
+		]);
 	}
 
 	make_results_area() {
 		this.cards_area = $(`<div class="pa-cards"></div>`).appendTo(this.page.body);
-		this.table_area = $(`<div class="table-wrapper" style="overflow-x: auto;"></div>`).appendTo(this.page.body);
-		this.table_area.html(`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`);
+		this.table_area = $(
+			`<div class="table-wrapper" style="overflow-x: auto;"></div>`
+		).appendTo(this.page.body);
+		this.table_area.html(
+			`<p class="text-muted">${__("Set a From Date and To Date, then click Generate.")}</p>`
+		);
 	}
 
 	generate() {
@@ -248,7 +273,9 @@ class PurchaseAnalysis {
 		].map((c) => __(c));
 
 		const data = rows.map((row) => {
-			const pct_received = flt(row.qty_ordered) ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
+			const pct_received = flt(row.qty_ordered)
+				? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+				: 0;
 			return [
 				format_ddmmyy(row.order_date),
 				row.purchase_order || "",
@@ -289,8 +316,10 @@ class PurchaseAnalysis {
 			`${__("From Date")}: ${format_ddmmyy(this.from_date_field.get_value())}`,
 			`${__("To Date")}: ${format_ddmmyy(this.to_date_field.get_value())}`,
 		];
-		if (this.supplier_field.get_value()) filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
-		if (this.item_field.get_value()) filter_bits.push(`${__("Item")}: ${this.item_field.get_value()}`);
+		if (this.supplier_field.get_value())
+			filter_bits.push(`${__("Supplier")}: ${this.supplier_field.get_value()}`);
+		if (this.item_field.get_value())
+			filter_bits.push(`${__("Item")}: ${this.item_field.get_value()}`);
 
 		return {
 			title: __("Purchase Analysis"),
@@ -304,7 +333,10 @@ class PurchaseAnalysis {
 	render(rows) {
 		this.last_rows = rows;
 		const total_ordered = rows.reduce((sum, row) => sum + flt(row.ordered_amount), 0);
-		const total_received_value = rows.reduce((sum, row) => sum + flt(row.qty_received) * flt(row.rate), 0);
+		const total_received_value = rows.reduce(
+			(sum, row) => sum + flt(row.qty_received) * flt(row.rate),
+			0
+		);
 		const total_billed = rows.reduce((sum, row) => sum + flt(row.billed_amount), 0);
 		const pending_value = rows.reduce(
 			(sum, row) => sum + (flt(row.qty_ordered) - flt(row.qty_received)) * flt(row.rate),
@@ -331,7 +363,9 @@ class PurchaseAnalysis {
 		`);
 
 		if (!rows.length) {
-			this.table_area.html(`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`);
+			this.table_area.html(
+				`<p class="text-muted">${__("No Purchase Orders found for this range.")}</p>`
+			);
 			return;
 		}
 
@@ -354,7 +388,9 @@ class PurchaseAnalysis {
 
 		const body = rows
 			.map((row) => {
-				const pct_received = flt(row.qty_ordered) ? (100 * flt(row.qty_received)) / flt(row.qty_ordered) : 0;
+				const pct_received = flt(row.qty_ordered)
+					? (100 * flt(row.qty_received)) / flt(row.qty_ordered)
+					: 0;
 				const status = billing_status(row.ordered_amount, row.billed_amount);
 				const indicator = BILLING_STATUS_INDICATOR[status];
 				return `
